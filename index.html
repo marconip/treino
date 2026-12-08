@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha de Treino & Calendário</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <!-- SEÇÃO 1: SELEÇÃO DE EXERCÍCIOS -->
+    <section class="card-section">
+      <div class="top-controls">
+        <div class="control-group">
+          <label for="muscle-select">Grupo muscular</label>
+          <select id="muscle-select">
+            <option value="Peito">Peito</option>
+            <option value="Costas">Costas</option>
+            <option value="Pernas">Pernas</option>
+            <option value="Ombros">Ombros</option>
+            <option value="Bíceps e Tríceps">Bíceps e Tríceps</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="target-workout-select">Treino destino</label>
+          <select id="target-workout-select">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="exercise-grid" class="exercise-grid">
+        <!-- Cards de exercícios renderizados via JS -->
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: FICHA SEMANAL -->
+    <section class="card-section">
+      <div class="section-header">
+        <div class="header-left">
+          <h2>Ficha semanal</h2>
+          <span id="total-exercises-badge" class="badge">0 / 25</span>
+        </div>
+        <div class="header-actions">
+          <button id="btn-suggest" class="btn-secondary">Sugerir padrão</button>
+          <button id="btn-clear-workouts" class="btn-ghost">Limpar tudo</button>
+        </div>
+      </div>
+
+      <div id="workouts-grid" class="workouts-grid">
+        <!-- Cards dos Treinos A, B, C, D, E renderizados via JS -->
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: CALENDÁRIO DE TREINOS CONCLUÍDOS -->
+    <section class="card-section">
+      <div class="calendar-top-bar">
+        <div class="header-left">
+          <span class="calendar-icon">☑</span>
+          <h2>Calendário de treinos concluídos</h2>
+          <span id="completed-days-badge" class="badge">0 dias concluídos</span>
+        </div>
+
+        <div class="calendar-controls-right">
+          <select id="calendar-letter-select">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+          <button id="btn-clear-calendar" class="btn-ghost">Limpar marcações</button>
+        </div>
+      </div>
+
+      <div class="calendar-legend-box">
+        <p class="active-letter-text">
+          Letra ativa no calendário: <strong id="active-letter-label">Treino A</strong>
+        </p>
+        <p class="helper-text">
+          — clique no dia para aplicar ou use o seletor rápido da célula para trocar entre A, B, C, D ou E.
+        </p>
+        <div id="letter-counters" class="letter-counters">
+          <!-- Contadores A: 0 | B: 0... -->
+        </div>
+      </div>
+
+      <div class="calendar-month-header">
+        <h3>Dezembro de 2026</h3>
+        <span class="muted-text">31 dias</span>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div>Dom</div>
+        <div>Seg</div>
+        <div>Ter</div>
+        <div>Qua</div>
+        <div>Qui</div>
+        <div>Sex</div>
+        <div>Sáb</div>
+      </div>
+
+      <div id="calendar-days-grid" class="calendar-days-grid">
+        <!-- Células do calendário renderizadas via JS -->
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+<!-- esse -->
