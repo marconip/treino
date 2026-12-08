@@ -94,8 +94,8 @@ select:focus {
   padding: 12px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 92px;
+  justify-content: center;
+  min-height: 64px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
@@ -108,7 +108,7 @@ select:focus {
 .exercise-card-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 6px;
 }
 
@@ -123,12 +123,6 @@ select:focus {
   font-size: 1.05rem;
   line-height: 1;
   flex-shrink: 0;
-}
-
-.exercise-meta {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  margin-top: 10px;
 }
 
 /* Cabeçalhos de seção e badges */
@@ -273,23 +267,67 @@ button {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .workout-item {
   background-color: var(--bg-item);
-  padding: 6px 9px;
-  border-radius: 6px;
-  font-size: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: default;
+}
+
+.workout-item-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
 }
 
-.workout-item span {
+.workout-item-name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.workout-item-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.input-field-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #1c1f21;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+.input-field-group label {
+  font-size: 0.72rem;
   color: var(--text-secondary);
-  font-size: 0.74rem;
-  margin-left: 6px;
+}
+
+.input-field-group input {
+  width: 44px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: right;
+  outline: none;
+}
+
+.input-field-group input:focus {
+  color: var(--color-A);
 }
 
 .remove-ex-btn {
@@ -400,7 +438,14 @@ button {
 }
 
 .day-cell.today {
-  border-color: var(--color-A);
+  border: 1.5px solid var(--color-A);
+  background-color: rgba(138, 180, 248, 0.08);
+  box-shadow: 0 0 8px rgba(138, 180, 248, 0.15);
+}
+
+.day-cell.today .day-top span:first-child {
+  color: var(--color-A);
+  font-weight: 700;
 }
 
 .day-top {
@@ -454,4 +499,5 @@ button {
     font-size: 0.65rem;
   }
 }
-/*esse*/
+
+/*esse2*/

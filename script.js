@@ -1,41 +1,41 @@
 const EXERCISES_DB = {
   Peito: [
-    { name: "Supino reto com barra", sets: "4 × 10" },
-    { name: "Supino inclinado com halteres", sets: "4 × 10" },
-    { name: "Supino declinado", sets: "3 × 12" },
-    { name: "Crucifixo reto com halteres", sets: "3 × 12" },
-    { name: "Peck deck", sets: "3 × 15" },
-    { name: "Cross over polia alta", sets: "4 × 12" },
-    { name: "Flexão de braço", sets: "3 × 15" },
-    { name: "Supino na máquina articulada", sets: "3 × 12" }
+    "Supino reto com barra",
+    "Supino inclinado com halteres",
+    "Supino declinado",
+    "Crucifixo reto com halteres",
+    "Peck deck",
+    "Cross over polia alta",
+    "Flexão de braço",
+    "Supino na máquina articulada"
   ],
   Costas: [
-    { name: "Puxada frontal aberta", sets: "4 × 10" },
-    { name: "Remada curvada com barra", sets: "4 × 10" },
-    { name: "Remada baixa triângulo", sets: "3 × 12" },
-    { name: "Serrote com halter", sets: "3 × 12" },
-    { name: "Pulldown na polia", sets: "3 × 15" },
-    { name: "Barra fixa", sets: "3 × 8" }
+    "Puxada frontal aberta",
+    "Remada curvada com barra",
+    "Remada baixa triângulo",
+    "Serrote com halter",
+    "Pulldown na polia",
+    "Barra fixa"
   ],
   Pernas: [
-    { name: "Agachamento livre", sets: "4 × 10" },
-    { name: "Leg press 45°", sets: "4 × 12" },
-    { name: "Cadeira extensora", sets: "3 × 15" },
-    { name: "Mesa flexora", sets: "3 × 12" },
-    { name: "Stiff com barra", sets: "4 × 10" },
-    { name: "Panturrilha em pé", sets: "4 × 15" }
+    "Agachamento livre",
+    "Leg press 45°",
+    "Cadeira extensora",
+    "Mesa flexora",
+    "Stiff com barra",
+    "Panturrilha em pé"
   ],
   Ombros: [
-    { name: "Desenvolvimento com halteres", sets: "4 × 10" },
-    { name: "Elevação lateral", sets: "4 × 12" },
-    { name: "Elevação frontal", sets: "3 × 12" },
-    { name: "Crucifixo inverso", sets: "3 × 15" }
+    "Desenvolvimento com halteres",
+    "Elevação lateral",
+    "Elevação frontal",
+    "Crucifixo inverso"
   ],
   "Bíceps e Tríceps": [
-    { name: "Rosca direta com barra", sets: "3 × 12" },
-    { name: "Rosca alternada", sets: "3 × 12" },
-    { name: "Tríceps corda na polia", sets: "3 × 12" },
-    { name: "Tríceps testa", sets: "3 × 10" }
+    "Rosca direta com barra",
+    "Rosca alternada",
+    "Tríceps corda na polia",
+    "Tríceps testa"
   ]
 };
 
@@ -48,6 +48,11 @@ const LETTER_COLORS = {
   E: "#c58af9"
 };
 
+const MONTH_NAMES = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+];
+
 const MAX_EXERCISES = 25;
 
 // Estado da aplicação (carrega do localStorage se existir)
@@ -56,7 +61,7 @@ let state = JSON.parse(localStorage.getItem("treinoAppState")) || {
   targetWorkout: "A",
   workouts: { A: [], B: [], C: [], D: [], E: [] },
   activeCalendarLetter: "A",
-  calendarMarks: {} // ex: { 7: "A", 9: "B" }
+  calendarMarks: {}
 };
 
 function saveState() {
@@ -74,23 +79,24 @@ const activeLetterLabel = document.getElementById("active-letter-label");
 const completedDaysBadge = document.getElementById("completed-days-badge");
 const letterCounters = document.getElementById("letter-counters");
 const calendarDaysGrid = document.getElementById("calendar-days-grid");
+const calendarMonthTitle = document.getElementById("calendar-month-title");
+const calendarDaysCount = document.getElementById("calendar-days-count");
 
-// 1. Renderiza exercícios do grupo muscular
+// 1. Renderiza exercícios do grupo muscular (apenas o nome)
 function renderExercises() {
   const list = EXERCISES_DB[state.selectedMuscle] || [];
   exerciseGrid.innerHTML = "";
 
-  list.forEach((ex) => {
+  list.forEach((exerciseName) => {
     const card = document.createElement("div");
     card.className = "exercise-card";
     card.innerHTML = `
       <div class="exercise-card-top">
-        <div class="exercise-name">${ex.name}</div>
+        <div class="exercise-name">${exerciseName}</div>
         <span class="add-icon">⊕</span>
       </div>
-      <div class="exercise-meta">${ex.sets}</div>
     `;
-    card.addEventListener("click", () => addExerciseToWorkout(ex));
+    card.addEventListener("click", () => addExerciseToWorkout(exerciseName));
     exerciseGrid.appendChild(card);
   });
 }
@@ -99,14 +105,25 @@ function getTotalExercisesCount() {
   return LETTERS.reduce((sum, l) => sum + state.workouts[l].length, 0);
 }
 
-function addExerciseToWorkout(exercise) {
+function addExerciseToWorkout(exerciseName) {
   if (getTotalExercisesCount() >= MAX_EXERCISES) {
     alert("Limite máximo de 25 exercícios na ficha semanal atingido!");
     return;
   }
-  state.workouts[state.targetWorkout].push({ ...exercise });
+  state.workouts[state.targetWorkout].push({
+    name: exerciseName,
+    series: "",
+    reps: ""
+  });
   saveState();
   renderWorkouts();
+}
+
+function updateExerciseField(letter, index, field, value) {
+  if (state.workouts[letter] && state.workouts[letter][index]) {
+    state.workouts[letter][index][field] = value;
+    saveState();
+  }
 }
 
 function removeExerciseFromWorkout(letter, index, event) {
@@ -116,7 +133,7 @@ function removeExerciseFromWorkout(letter, index, event) {
   renderWorkouts();
 }
 
-// 2. Renderiza cards da Ficha Semanal (A - E)
+// 2. Renderiza cards da Ficha Semanal (A - E) com campos de Séries e Repetições
 function renderWorkouts() {
   const total = getTotalExercisesCount();
   totalExercisesBadge.textContent = `${total} / ${MAX_EXERCISES}`;
@@ -146,9 +163,32 @@ function renderWorkouts() {
       const items = list
         .map(
           (item, idx) => `
-          <li class="workout-item">
-            <div>${item.name} <span>${item.sets}</span></div>
-            <button class="remove-ex-btn" title="Remover" onclick="removeExerciseFromWorkout('${letter}', ${idx}, event)">✕</button>
+          <li class="workout-item" onclick="event.stopPropagation()">
+            <div class="workout-item-header">
+              <span class="workout-item-name">${item.name}</span>
+              <button class="remove-ex-btn" title="Remover" onclick="removeExerciseFromWorkout('${letter}', ${idx}, event)">✕</button>
+            </div>
+            <div class="workout-item-inputs">
+              <div class="input-field-group">
+                <label>Séries</label>
+                <input 
+                  type="text" 
+                  inputmode="numeric"
+                  placeholder="Ex: 4" 
+                  value="${item.series || ""}" 
+                  oninput="updateExerciseField('${letter}', ${idx}, 'series', this.value)"
+                />
+              </div>
+              <div class="input-field-group">
+                <label>Reps</label>
+                <input 
+                  type="text" 
+                  placeholder="Ex: 12" 
+                  value="${item.reps || ""}" 
+                  oninput="updateExerciseField('${letter}', ${idx}, 'reps', this.value)"
+                />
+              </div>
+            </div>
           </li>
         `
         )
@@ -171,20 +211,40 @@ function renderWorkouts() {
   });
 }
 
-// 3. Renderiza Calendário de Dezembro de 2026
+// 3. Renderiza Calendário dinâmico conforme data atual
 function renderCalendar() {
   calendarLetterSelect.value = state.activeCalendarLetter;
   activeLetterLabel.textContent = `Treino ${state.activeCalendarLetter}`;
   activeLetterLabel.style.color = LETTER_COLORS[state.activeCalendarLetter];
 
-  // Contadores por letra e total de dias concluídos
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const todayDay = now.getDate();
+
+  const startDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+  const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+  if (calendarMonthTitle) {
+    calendarMonthTitle.textContent = `${MONTH_NAMES[currentMonth]} de ${currentYear}`;
+  }
+  if (calendarDaysCount) {
+    calendarDaysCount.textContent = `${totalDays} dias`;
+  }
+
+  const monthPrefix = `${currentYear}-${currentMonth}-`;
+
   const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-  const markedDays = Object.values(state.calendarMarks);
-  markedDays.forEach((l) => {
-    if (counts[l] !== undefined) counts[l]++;
+  let completedCount = 0;
+
+  Object.entries(state.calendarMarks).forEach(([key, letter]) => {
+    if (key.startsWith(monthPrefix) && counts[letter] !== undefined) {
+      counts[letter]++;
+      completedCount++;
+    }
   });
 
-  completedDaysBadge.textContent = `${markedDays.length} dias concluídos`;
+  completedDaysBadge.textContent = `${completedCount} dias concluídos`;
 
   letterCounters.innerHTML = LETTERS.map(
     (l) => `
@@ -195,32 +255,27 @@ function renderCalendar() {
   `
   ).join("");
 
-  // Dezembro de 2026 começa numa Terça-feira (índice 2: Dom=0, Seg=1, Ter=2) e tem 31 dias
-  const startDayOfWeek = 2;
-  const totalDays = 31;
-  const todayDay = 7; // Destaque visual igual à imagem
-
   calendarDaysGrid.innerHTML = "";
 
-  // Células vazias antes do dia 1
   for (let i = 0; i < startDayOfWeek; i++) {
     const emptyCell = document.createElement("div");
     emptyCell.className = "day-cell empty";
     calendarDaysGrid.appendChild(emptyCell);
   }
 
-  // Dias 1 a 31
   for (let day = 1; day <= totalDays; day++) {
-    const assignedLetter = state.calendarMarks[day] || null;
-    const cell = document.createElement("div");
-    cell.className = `day-cell ${day === todayDay ? "today" : ""}`;
+    const dateKey = `${monthPrefix}${day}`;
+    const assignedLetter = state.calendarMarks[dateKey] || null;
+    const isToday = day === todayDay;
 
-    // Clique na célula alterna a letra ativa no dia
+    const cell = document.createElement("div");
+    cell.className = `day-cell ${isToday ? "today" : ""}`;
+
     cell.addEventListener("click", () => {
-      if (state.calendarMarks[day] === state.activeCalendarLetter) {
-        delete state.calendarMarks[day];
+      if (state.calendarMarks[dateKey] === state.activeCalendarLetter) {
+        delete state.calendarMarks[dateKey];
       } else {
-        state.calendarMarks[day] = state.activeCalendarLetter;
+        state.calendarMarks[dateKey] = state.activeCalendarLetter;
       }
       saveState();
       renderCalendar();
@@ -234,20 +289,19 @@ function renderCalendar() {
     cell.innerHTML = `
       <div class="day-top">
         <span>${day}</span>
-        ${day === todayDay ? '<span class="today-dot"></span>' : ""}
+        ${isToday ? '<span class="today-dot" title="Hoje"></span>' : ""}
       </div>
       <div class="day-letters">${lettersRow}</div>
     `;
 
-    // Seletor rápido direto nas letras A B C D E dentro da célula
     cell.querySelectorAll(".mini-letter").forEach((span) => {
       span.addEventListener("click", (e) => {
         e.stopPropagation();
         const clickedLetter = span.getAttribute("data-letter");
-        if (state.calendarMarks[day] === clickedLetter) {
-          delete state.calendarMarks[day];
+        if (state.calendarMarks[dateKey] === clickedLetter) {
+          delete state.calendarMarks[dateKey];
         } else {
-          state.calendarMarks[day] = clickedLetter;
+          state.calendarMarks[dateKey] = clickedLetter;
         }
         saveState();
         renderCalendar();
@@ -268,46 +322,58 @@ muscleSelect.addEventListener("change", (e) => {
 targetWorkoutSelect.addEventListener("change", (e) => {
   state.targetWorkout = e.target.value;
   saveState();
+
   renderWorkouts();
 });
-
 calendarLetterSelect.addEventListener("change", (e) => {
   state.activeCalendarLetter = e.target.value;
   saveState();
   renderCalendar();
 });
-
 document.getElementById("btn-suggest").addEventListener("click", () => {
   state.workouts = {
-    A: [EXERCISES_DB.Peito[0], EXERCISES_DB.Peito[1], EXERCISES_DB.Peito[4]],
-    B: [EXERCISES_DB.Costas[0], EXERCISES_DB.Costas[1], EXERCISES_DB.Costas[2]],
-    C: [EXERCISES_DB.Pernas[0], EXERCISES_DB.Pernas[1], EXERCISES_DB.Pernas[2]],
-    D: [EXERCISES_DB.Ombros[0], EXERCISES_DB.Ombros[1], EXERCISES_DB.Ombros[3]],
+    A: [
+      { name: EXERCISES_DB.Peito[0], series: "4", reps: "10" },
+      { name: EXERCISES_DB.Peito[1], series: "4", reps: "10" },
+      { name: EXERCISES_DB.Peito[4], series: "3", reps: "15" }
+    ],
+    B: [
+      { name: EXERCISES_DB.Costas[0], series: "4", reps: "10" },
+      { name: EXERCISES_DB.Costas[1], series: "4", reps: "10" },
+      { name: EXERCISES_DB.Costas[2], series: "3", reps: "12" }
+    ],
+    C: [
+      { name: EXERCISES_DB.Pernas[0], series: "4", reps: "10" },
+      { name: EXERCISES_DB.Pernas[1], series: "4", reps: "12" },
+      { name: EXERCISES_DB.Pernas[2], series: "3", reps: "15" }
+    ],
+    D: [
+      { name: EXERCISES_DB.Ombros[0], series: "4", reps: "10" },
+      { name: EXERCISES_DB.Ombros[1], series: "4", reps: "12" },
+      { name: EXERCISES_DB.Ombros[3], series: "3", reps: "15" }
+    ],
     E: [
-      EXERCISES_DB["Bíceps e Tríceps"][0],
-      EXERCISES_DB["Bíceps e Tríceps"][2],
-      EXERCISES_DB["Bíceps e Tríceps"][3]
+      { name: EXERCISES_DB["Bíceps e Tríceps"][0], series: "3", reps: "12" },
+      { name: EXERCISES_DB["Bíceps e Tríceps"][2], series: "3", reps: "12" },
+      { name: EXERCISES_DB["Bíceps e Tríceps"][3], series: "3", reps: "10" }
     ]
   };
   saveState();
   renderWorkouts();
 });
-
 document.getElementById("btn-clear-workouts").addEventListener("click", () => {
   state.workouts = { A: [], B: [], C: [], D: [], E: [] };
   saveState();
   renderWorkouts();
 });
-
 document.getElementById("btn-clear-calendar").addEventListener("click", () => {
   state.calendarMarks = {};
   saveState();
   renderCalendar();
 });
-
 // Inicialização
 muscleSelect.value = state.selectedMuscle;
 renderExercises();
 renderWorkouts();
 renderCalendar();
-//eeesssee
+//esse2
