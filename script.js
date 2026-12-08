@@ -177,18 +177,19 @@ function renderWorkouts() {
                   placeholder="Ex: 4" 
                   value="${item.series || ""}" 
                   oninput="updateExerciseField('${letter}', ${idx}, 'series', this.value)"
-                />
-              </div>
-              <div class="input-field-group">
-                <label>Reps</label>
-                <input 
+                  />
+                  </div>
+                  <div class="input-field-group">
+                  <label>Reps</label>
+                  <input 
                   type="text" 
                   placeholder="Ex: 12" 
                   value="${item.reps || ""}" 
                   oninput="updateExerciseField('${letter}', ${idx}, 'reps', this.value)"
-                />
-              </div>
-            </div>
+                  />
+                  </div>
+                  </div>
+                  <button class="img-zoom" title="imagem">Ver imagem</button>
           </li>
         `
         )
