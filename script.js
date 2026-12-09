@@ -39,6 +39,48 @@ const EXERCISES_DB = {
   ]
 };
 
+// Cole aqui o caminho (ex: "img/supino.jpg") ou URL da imagem/GIF de cada exercício
+const EXERCISE_IMAGES = {
+  // Peito
+  "Supino reto com barra": "https://marconidesign.com.br/img/logo-marconidesign.png",
+  "Supino inclinado com halteres": "",
+  "Supino declinado": "",
+  "Crucifixo reto com halteres": "",
+  "Peck deck": "",
+  "Cross over polia alta": "",
+  "Flexão de braço": "",
+  "Supino na máquina articulada": "",
+
+  // Costas
+  "Puxada frontal aberta": "",
+  "Remada curvada com barra": "",
+  "Remada baixa triângulo": "",
+  "Serrote com halter": "",
+  "Pulldown na polia": "",
+  "Barra fixa": "",
+
+  // Pernas
+  "Agachamento livre": "",
+  "Leg press 45°": "",
+  "Cadeira extensora": "",
+  "Mesa flexora": "",
+  "Stiff com barra": "",
+  "Panturrilha em pé": "",
+
+  // Ombros
+  "Desenvolvimento com halteres": "",
+  "Elevação lateral": "",
+  "Elevação frontal": "",
+  "Crucifixo inverso": "",
+
+  // Bíceps e Tríceps
+  "Rosca direta com barra": "",
+  "Rosca alternada": "",
+  "Tríceps corda na polia": "",
+  "Tríceps testa": ""
+};
+
+
 const LETTERS = ["A", "B", "C", "D", "E"];
 const LETTER_COLORS = {
   A: "#8ab4f8",
@@ -189,7 +231,7 @@ function renderWorkouts() {
                   />
                   </div>
                   </div>
-                  <button class="img-zoom" title="imagem">Ver imagem</button>
+                  <button type="button" class="img-zoom" title="Ver imagem" onclick="openExerciseImage('${item.name}', event)">Ver imagem</button>
           </li>
         `
         )
@@ -212,29 +254,129 @@ function renderWorkouts() {
   });
 }
 
+// abrir e fechar o modal
+function openExerciseImage(exerciseName, event) {
+  if (event) event.stopPropagation();
+
+  const modal = document.getElementById("image-modal");
+  const titleEl = document.getElementById("modal-exercise-title");
+  const imgEl = document.getElementById("modal-exercise-img");
+  const noImgMsg = document.getElementById("modal-no-image-msg");
+
+  const imgSrc = EXERCISE_IMAGES[exerciseName] || "";
+
+  titleEl.textContent = exerciseName;
+
+  if (imgSrc.trim() !== "") {
+    imgEl.src = imgSrc;
+    imgEl.classList.remove("hidden");
+    noImgMsg.classList.add("hidden");
+  } else {
+    imgEl.src = "";
+    imgEl.classList.add("hidden");
+    noImgMsg.classList.remove("hidden");
+  }
+
+  modal.classList.remove("hidden");
+}
+
+function closeImageModal() {
+  const modal = document.getElementById("image-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+
 // 3. Renderiza Calendário dinâmico conforme data atual
+const SHORT_MONTH_NAMES = [
+  "JAN.", "FEV.", "MAR.", "ABR.", "MAI.", "JUN.",
+  "JUL.", "AGO.", "SET.", "OUT.", "NOV.", "DEZ."
+];
+
+const LOWER_MONTH_NAMES = [
+  "jan.", "fev.", "mar.", "abr.", "mai.", "jun.",
+  "jul.", "ago.", "set.", "out.", "nov.", "dez."
+];
+
+const SHORT_WEEKDAYS = ["DOM.", "SEG.", "TER.", "QUA.", "QUI.", "SEX.", "SÁB."];
+
+// Controle de navegação de mês/ano e dia selecionado
+const initialNow = new Date();
+let viewYear = initialNow.getFullYear();
+let viewMonth = initialNow.getMonth();
+let selectedCalendarDay = initialNow.getDate();
+
+// 3. Renderiza Calendário estilo App Dark
 function renderCalendar() {
-  calendarLetterSelect.value = state.activeCalendarLetter;
-  activeLetterLabel.textContent = `Treino ${state.activeCalendarLetter}`;
-  activeLetterLabel.style.color = LETTER_COLORS[state.activeCalendarLetter];
-
   const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth();
-  const todayDay = now.getDate();
+  const realTodayYear = now.getFullYear();
+  const realTodayMonth = now.getMonth();
+  const realTodayDay = now.getDate();
 
-  const startDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
-  const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const startDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+  const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const prevMonthTotalDays = new Date(viewYear, viewMonth, 0).getDate();
 
+  // Garante que o dia selecionado exista no mês navegado (ex: 31 -> 30 ou 28)
+  if (selectedCalendarDay > totalDays) {
+    selectedCalendarDay = totalDays;
+  }
+
+  // Atualiza título do mês (mostra ano junto se for diferente do ano atual)
   if (calendarMonthTitle) {
-    calendarMonthTitle.textContent = `${MONTH_NAMES[currentMonth]} de ${currentYear}`;
-  }
-  if (calendarDaysCount) {
-    calendarDaysCount.textContent = `${totalDays} dias`;
+    const yearSuffix = viewYear !== realTodayYear ? ` ${viewYear}` : "";
+    calendarMonthTitle.textContent = `${SHORT_MONTH_NAMES[viewMonth]}${yearSuffix}`;
   }
 
-  const monthPrefix = `${currentYear}-${currentMonth}-`;
+  // Botão quadrado com o número do dia atual (volta para hoje ao clicar)
+  const todayPill = document.getElementById("cal-today-pill");
+  if (todayPill) {
+    todayPill.textContent = realTodayDay;
+    todayPill.onclick = () => {
+      viewYear = realTodayYear;
+      viewMonth = realTodayMonth;
+      selectedCalendarDay = realTodayDay;
+      renderCalendar();
+    };
+  }
 
+  // Setas < e > para navegar entre meses
+  const btnPrevMonth = document.getElementById("btn-prev-month");
+  const btnNextMonth = document.getElementById("btn-next-month");
+
+  if (btnPrevMonth) {
+    btnPrevMonth.onclick = () => {
+      viewMonth--;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
+      renderCalendar();
+    };
+  }
+
+  if (btnNextMonth) {
+    btnNextMonth.onclick = () => {
+      viewMonth++;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      }
+      renderCalendar();
+    };
+  }
+
+  // Atualiza botões pílula A, B, C, D, E
+  document.querySelectorAll(".cal-pill").forEach((btn) => {
+    const letter = btn.getAttribute("data-letter");
+    btn.classList.toggle("active", letter === state.activeCalendarLetter);
+    btn.onclick = () => {
+      state.activeCalendarLetter = letter;
+      saveState();
+      renderCalendar();
+    };
+  });
+
+  const monthPrefix = `${viewYear}-${viewMonth}-`;
   const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
   let completedCount = 0;
 
@@ -245,34 +387,159 @@ function renderCalendar() {
     }
   });
 
-  completedDaysBadge.textContent = `${completedCount} dias concluídos`;
+  completedDaysBadge.textContent = `${completedCount} concluídos`;
 
   letterCounters.innerHTML = LETTERS.map(
     (l) => `
     <div class="counter-item">
       <span class="dot" style="background-color: ${LETTER_COLORS[l]}"></span>
-      <span>${l}: ${counts[l]}</span>
+      <span>${l}:${counts[l]}</span>
     </div>
   `
   ).join("");
 
   calendarDaysGrid.innerHTML = "";
 
-  for (let i = 0; i < startDayOfWeek; i++) {
-    const emptyCell = document.createElement("div");
-    emptyCell.className = "day-cell empty";
-    calendarDaysGrid.appendChild(emptyCell);
+  // Dias finais do mês anterior
+  for (let i = startDayOfWeek - 1; i >= 0; i--) {
+    const prevDayNum = prevMonthTotalDays - i;
+    const cell = document.createElement("div");
+    cell.className = "day-cell other-month";
+    cell.innerHTML = `<span class="day-number">${prevDayNum}</span>`;
+    calendarDaysGrid.appendChild(cell);
   }
 
+  // Dias do mês exibido
   for (let day = 1; day <= totalDays; day++) {
     const dateKey = `${monthPrefix}${day}`;
     const assignedLetter = state.calendarMarks[dateKey] || null;
-    const isToday = day === todayDay;
+    const isToday =
+      viewYear === realTodayYear &&
+      viewMonth === realTodayMonth &&
+      day === realTodayDay;
+    const isSelected = day === selectedCalendarDay;
+    const dayOfWeek = new Date(viewYear, viewMonth, day).getDay();
+    const isSunday = dayOfWeek === 0;
 
     const cell = document.createElement("div");
-    cell.className = `day-cell ${isToday ? "today" : ""}`;
+    cell.className = [
+      "day-cell",
+      isToday ? "today" : "",
+      isSelected ? "selected-day" : "",
+      isSunday ? "is-sunday" : ""
+    ].filter(Boolean).join(" ");
 
+    // Clique APENAS seleciona o dia para visualizar (não altera marcação)
     cell.addEventListener("click", () => {
+      selectedCalendarDay = day;
+      renderCalendar();
+    });
+
+    let eventBarHTML = "";
+    if (assignedLetter) {
+      const color = LETTER_COLORS[assignedLetter];
+      eventBarHTML = `
+        <div class="workout-event-bar" style="background-color: ${color};" title="Treino ${assignedLetter}"></div>
+        <div class="workout-event-tint" style="background-color: ${color};"></div>
+      `;
+    }
+
+    cell.innerHTML = `
+      <span class="day-number">${day}</span>
+      ${eventBarHTML}
+    `;
+
+    calendarDaysGrid.appendChild(cell);
+  }
+
+  // Completa a grade com os primeiros dias do próximo mês
+  const totalCellsRendered = startDayOfWeek + totalDays;
+  const remainingCells = totalCellsRendered <= 35 ? 35 - totalCellsRendered : 42 - totalCellsRendered;
+  for (let nextDay = 1; nextDay <= remainingCells; nextDay++) {
+    const cell = document.createElement("div");
+    cell.className = "day-cell other-month";
+    cell.innerHTML = `<span class="day-number">${nextDay}</span>`;
+    calendarDaysGrid.appendChild(cell);
+  }
+
+  // Atualiza o painel inferior com os detalhes e exercícios do dia selecionado
+  updateAgendaPanel(viewYear, viewMonth, selectedCalendarDay);
+}
+
+function updateAgendaPanel(year, month, day) {
+  const dateObj = new Date(year, month, day);
+  const weekdayStr = SHORT_WEEKDAYS[dateObj.getDay()];
+  const dateKey = `${year}-${month}-${day}`;
+  const assignedLetter = state.calendarMarks[dateKey] || null;
+
+  const agendaDayNum = document.getElementById("agenda-day-num");
+  const agendaWeekdayStr = document.getElementById("agenda-weekday-str");
+  const agendaEventContainer = document.getElementById("agenda-event-container");
+  const bottomBarText = document.getElementById("bottom-bar-text");
+  const bottomBarIcon = document.getElementById("bottom-bar-icon");
+  const btnQuickToggle = document.getElementById("btn-quick-toggle-day");
+
+  if (agendaDayNum) agendaDayNum.textContent = day;
+  if (agendaWeekdayStr) agendaWeekdayStr.textContent = weekdayStr;
+
+  if (agendaEventContainer) {
+    if (assignedLetter) {
+      const color = LETTER_COLORS[assignedLetter];
+      const exercises = state.workouts[assignedLetter] || [];
+
+      let exercisesHTML = "";
+      if (exercises.length > 0) {
+        const listItems = exercises
+          .map((ex) => {
+            const seriesText = ex.series ? `${ex.series}x` : "";
+            const repsText = ex.reps ? `${ex.reps}` : "";
+            const meta = seriesText || repsText ? `${seriesText}${repsText}` : "Concluído";
+            return `
+              <li>
+                <span>${ex.name}</span>
+                <span class="agenda-ex-meta">${meta}</span>
+              </li>
+            `;
+          })
+          .join("");
+        exercisesHTML = `<ul class="agenda-exercise-list">${listItems}</ul>`;
+      } else {
+        exercisesHTML = `<span class="agenda-event-sub">Nenhum exercício cadastrado na ficha do Treino ${assignedLetter}.</span>`;
+      }
+
+      agendaEventContainer.innerHTML = `
+        <div class="agenda-event-item">
+          <span class="agenda-event-time">Treino</span>
+          <div class="agenda-event-pill-bar" style="background-color: ${color};"></div>
+          <div class="agenda-event-info" style="flex: 1;">
+            <span class="agenda-event-title">Treino ${assignedLetter} concluído</span>
+            ${exercisesHTML}
+          </div>
+        </div>
+      `;
+    } else {
+      agendaEventContainer.innerHTML = `
+        <div class="agenda-empty-text">Nenhum treino registrado neste dia.</div>
+      `;
+    }
+  }
+
+  // Botão inferior: adiciona ou remove o treino ativo no dia selecionado
+  if (bottomBarText && btnQuickToggle) {
+    const isSameWorkout = assignedLetter === state.activeCalendarLetter;
+
+    if (isSameWorkout) {
+      bottomBarText.textContent = `Remover Treino ${assignedLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
+      if (bottomBarIcon) bottomBarIcon.textContent = "−";
+    } else if (assignedLetter) {
+      bottomBarText.textContent = `Trocar para Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
+      if (bottomBarIcon) bottomBarIcon.textContent = "↻";
+    } else {
+      bottomBarText.textContent = `Adic. Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
+      if (bottomBarIcon) bottomBarIcon.textContent = "+";
+    }
+
+    btnQuickToggle.onclick = () => {
       if (state.calendarMarks[dateKey] === state.activeCalendarLetter) {
         delete state.calendarMarks[dateKey];
       } else {
@@ -280,36 +547,7 @@ function renderCalendar() {
       }
       saveState();
       renderCalendar();
-    });
-
-    const lettersRow = LETTERS.map((l) => {
-      const isSelected = assignedLetter === l;
-      return `<span class="mini-letter ${isSelected ? "selected-" + l : ""}" data-day="${day}" data-letter="${l}">${l}</span>`;
-    }).join("");
-
-    cell.innerHTML = `
-      <div class="day-top">
-        <span>${day}</span>
-        ${isToday ? '<span class="today-dot" title="Hoje"></span>' : ""}
-      </div>
-      <div class="day-letters">${lettersRow}</div>
-    `;
-
-    cell.querySelectorAll(".mini-letter").forEach((span) => {
-      span.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const clickedLetter = span.getAttribute("data-letter");
-        if (state.calendarMarks[dateKey] === clickedLetter) {
-          delete state.calendarMarks[dateKey];
-        } else {
-          state.calendarMarks[dateKey] = clickedLetter;
-        }
-        saveState();
-        renderCalendar();
-      });
-    });
-
-    calendarDaysGrid.appendChild(cell);
+    };
   }
 }
 
@@ -323,14 +561,9 @@ muscleSelect.addEventListener("change", (e) => {
 targetWorkoutSelect.addEventListener("change", (e) => {
   state.targetWorkout = e.target.value;
   saveState();
-
   renderWorkouts();
 });
-calendarLetterSelect.addEventListener("change", (e) => {
-  state.activeCalendarLetter = e.target.value;
-  saveState();
-  renderCalendar();
-});
+
 document.getElementById("btn-suggest").addEventListener("click", () => {
   state.workouts = {
     A: [
@@ -361,11 +594,13 @@ document.getElementById("btn-suggest").addEventListener("click", () => {
   };
   saveState();
   renderWorkouts();
+  renderCalendar();
 });
 document.getElementById("btn-clear-workouts").addEventListener("click", () => {
   state.workouts = { A: [], B: [], C: [], D: [], E: [] };
   saveState();
   renderWorkouts();
+  renderCalendar();
 });
 document.getElementById("btn-clear-calendar").addEventListener("click", () => {
   state.calendarMarks = {};
@@ -377,4 +612,4 @@ muscleSelect.value = state.selectedMuscle;
 renderExercises();
 renderWorkouts();
 renderCalendar();
-//esse2
+//FIM

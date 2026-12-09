@@ -343,161 +343,548 @@ button {
 }
 
 /* Calendário */
-.calendar-icon {
-  color: var(--color-A);
-  font-size: 1.1rem;
+.calendar-samsung-theme {
+  background-color: #000000;
+  border: 1px solid #1f2224;
+  border-radius: 22px;
+  padding: 20px 16px;
 }
 
-.calendar-legend-box {
-  background-color: #1c1f21;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: 12px 14px;
+/* Cabeçalho superior (☰ | MÊS. | [Dia]) */
+.cal-app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 16px;
-  font-size: 0.83rem;
 }
 
-.active-letter-text {
-  margin-bottom: 4px;
+.cal-app-header-left,
+.cal-app-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.helper-text {
-  color: var(--text-secondary);
-  margin-bottom: 10px;
+.cal-menu-icon {
+  font-size: 1.2rem;
+  color: #e8eaed;
+  cursor: default;
+}
+
+.cal-month-uppercase {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.cal-today-box {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #e8eaed;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.cal-clear-btn {
+  font-size: 0.78rem;
+  padding: 4px 8px;
+  color: #8e9297;
+}
+
+/* Barra seletora de letras A - E */
+.cal-letter-selector-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background-color: #121315;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.cal-selector-label {
+  font-size: 0.78rem;
+  color: #8e9297;
+}
+
+.cal-letter-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.cal-pill {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid #26292c;
+  background-color: #1a1c1e;
+  color: #9aa0a6;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-pill.active[data-letter="A"] {
+  background: var(--color-A);
+  color: #000;
+  border-color: var(--color-A);
+}
+
+.cal-pill.active[data-letter="B"] {
+  background: var(--color-B);
+  color: #000;
+  border-color: var(--color-B);
+}
+
+.cal-pill.active[data-letter="C"] {
+  background: var(--color-C);
+  color: #000;
+  border-color: var(--color-C);
+}
+
+.cal-pill.active[data-letter="D"] {
+  background: var(--color-D);
+  color: #000;
+  border-color: var(--color-D);
+}
+
+.cal-pill.active[data-letter="E"] {
+  background: var(--color-E);
+  color: #000;
+  border-color: var(--color-E);
 }
 
 .letter-counters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.8rem;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: #9aa0a6;
 }
 
 .counter-item {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  display: inline-block;
 }
 
-.calendar-month-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.calendar-month-header h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.muted-text {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-}
-
+/* Dias da semana (D S T Q Q S S) */
 .calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #b0b3b8;
+  margin-bottom: 8px;
 }
 
+.calendar-weekdays .sunday-text {
+  color: #d97777;
+}
+
+/* Grade de dias */
 .calendar-days-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 4px;
 }
 
 .day-cell {
-  background-color: #1c1f21;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 6px;
-  min-height: 54px;
+  background-color: #121315;
+  border-radius: 6px;
+  min-height: 58px;
+  padding: 6px 3px 4px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-start;
   cursor: pointer;
-  transition: border-color 0.15s;
+  position: relative;
+  border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
 }
 
-.day-cell.empty {
-  background: transparent;
-  border-color: transparent;
+.day-cell:hover {
+  background-color: #1b1d20;
+}
+
+.day-cell.other-month {
+  background-color: #090a0b;
   cursor: default;
 }
 
-.day-cell.today {
-  border: 1.5px solid var(--color-A);
-  background-color: rgba(138, 180, 248, 0.08);
-  box-shadow: 0 0 8px rgba(138, 180, 248, 0.15);
+.day-cell.other-month .day-number {
+  color: #45484d;
 }
 
-.day-cell.today .day-top span:first-child {
-  color: var(--color-A);
-  font-weight: 700;
+/* Dia selecionado pelo usuário (contorno sutil) */
+.day-cell.selected-day {
+  border-color: #4b5057;
+  background-color: #191b1e;
 }
 
-.day-top {
+/* Número do dia */
+.day-number {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e8eaed;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+
+/* Domingo em tom rosado/vermelho suave como na imagem */
+.day-cell.is-sunday:not(.other-month) .day-number {
+  color: #d97777;
+}
+
+/* Dia de HOJE: quadrado branco com número preto */
+.day-cell.today .day-number {
+  background-color: #ffffff;
+  color: #000000 !important;
+  font-weight: 800;
+}
+
+/* Barra horizontal colorida estilo evento do calendário */
+.workout-event-bar {
+  width: 92%;
+  height: 4px;
+  border-radius: 2px;
+  margin-top: 1px;
+}
+
+/* Fundo sutil tintado abaixo da barra quando há treino marcado */
+.workout-event-tint {
+  width: 92%;
+  flex: 1;
+  border-radius: 0 0 4px 4px;
+  opacity: 0.14;
+  margin-top: 1px;
+}
+
+/* Painel inferior de agenda */
+.cal-agenda-panel {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #181a1c;
+}
+
+.cal-agenda-date-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 14px;
+}
+
+.cal-agenda-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.agenda-big-num {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.agenda-weekday {
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  font-weight: 700;
+  color: #d0d3d8;
+  text-transform: uppercase;
 }
 
-.today-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--color-A);
+.agenda-icon {
+  font-size: 1.3rem;
+  color: #6c7075;
 }
 
-.day-letters {
+.cal-agenda-event {
+  min-height: 44px;
+  margin-bottom: 18px;
+}
+
+.agenda-event-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agenda-event-time {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e8eaed;
+  min-width: 48px;
+}
+
+.agenda-event-pill-bar {
+  width: 4px;
+  height: 32px;
+  border-radius: 3px;
+}
+
+.agenda-event-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.agenda-event-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.agenda-event-sub {
+  font-size: 0.76rem;
+  color: #8e9297;
+}
+
+.agenda-empty-text {
+  font-size: 0.85rem;
+  color: #6c7075;
+  padding: 6px 0;
+}
+
+/* Botão pílula inferior ("Adic. em 11 de dez. +") */
+.cal-bottom-action-bar {
+  width: 100%;
+  background-color: #242629;
+  hover: #2d3034;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 20px;
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
+  align-items: center;
+  color: #b0b3b8;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background 0.15s;
 }
 
-.mini-letter {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  padding: 1px 2px;
-  border-radius: 3px;
-  transition: all 0.12s;
+.cal-bottom-action-bar:hover {
+  background-color: #2e3135;
+  color: #ffffff;
 }
 
-.mini-letter:hover {
-  color: var(--text-primary);
+.cal-bottom-action-bar .plus-sign {
+  font-size: 1.3rem;
+  font-weight: 300;
+  color: #b0b3b8;
 }
 
-.mini-letter.selected-A { color: #111; background-color: var(--color-A); }
-.mini-letter.selected-B { color: #111; background-color: var(--color-B); }
-.mini-letter.selected-C { color: #111; background-color: var(--color-C); }
-.mini-letter.selected-D { color: #111; background-color: var(--color-D); }
-.mini-letter.selected-E { color: #111; background-color: var(--color-E); }
+/* Navegação de mês (< DEZ. >) */
+.cal-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cal-nav-arrow {
+  background: transparent;
+  border: 1px solid #26292c;
+  color: #e8eaed;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.cal-nav-arrow:hover {
+  background-color: #1c1f22;
+  border-color: #4b5057;
+}
+
+/* Lista de exercícios dentro do painel inferior */
+.agenda-event-item {
+  align-items: flex-start;
+}
+
+.agenda-event-pill-bar {
+  align-self: stretch;
+  height: auto;
+  min-height: 36px;
+}
+
+.agenda-exercise-list {
+  list-style: none;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.agenda-exercise-list li {
+  font-size: 0.8rem;
+  color: #cfd2d6;
+  background-color: #141618;
+  border: 1px solid #222528;
+  border-radius: 6px;
+  padding: 5px 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.agenda-ex-meta {
+  font-size: 0.74rem;
+  color: #8e9297;
+  white-space: nowrap;
+}
+
 
 @media (max-width: 600px) {
   .exercise-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .workouts-grid {
     grid-template-columns: 1fr;
   }
-  .day-letters {
-    font-size: 0.65rem;
+
+  .day-cell {
+    min-height: 52px;
   }
 }
 
-/*esse2*/
+/* Botão Ver imagem nos cards de treino */
+.img-zoom {
+  background-color: #1c1f21;
+  border: 1px solid var(--border-subtle);
+  color: var(--color-A);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 6px;
+  margin-top: 2px;
+  width: 100%;
+  text-align: center;
+}
+
+.img-zoom:hover {
+  background-color: #262b2f;
+  border-color: var(--color-A);
+}
+
+/* Modal de imagem do exercício */
+.image-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.image-modal.hidden {
+  display: none;
+}
+
+.image-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.image-modal-content {
+  position: relative;
+  z-index: 1;
+  background-color: #181a1c;
+  border: 1px solid #32373b;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 440px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+.image-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 10px;
+}
+
+.image-modal-header h3 {
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.close-modal-btn {
+  background: transparent;
+  border: none;
+  color: #9aa0a6;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+}
+
+.close-modal-btn:hover {
+  color: #ffffff;
+}
+
+.image-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  background-color: #0e1011;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.image-modal-body img {
+  max-width: 100%;
+  max-height: 340px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.image-modal-body p {
+  color: #8e9297;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 20px;
+}
+
+.image-modal-body .hidden {
+  display: none;
+}
+
+
+/*FIM*/

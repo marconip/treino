@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ficha de Treino & Calendário</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <main class="container">
     <!-- SEÇÃO 1: SELEÇÃO DE EXERCÍCIOS -->
@@ -58,60 +60,98 @@
     </section>
 
     <!-- SEÇÃO 3: CALENDÁRIO DE TREINOS CONCLUÍDOS -->
-    <section class="card-section">
-      <div class="calendar-top-bar">
-        <div class="header-left">
-          <span class="calendar-icon">☑</span>
-          <h2>Calendário de treinos concluídos</h2>
-          <span id="completed-days-badge" class="badge">0 dias concluídos</span>
+    <section class="card-section calendar-samsung-theme">
+      <!-- Topo estilo app com navegação de mês -->
+      <div class="cal-app-header">
+        <div class="cal-app-header-left">
+          <span class="cal-menu-icon">☰</span>
+          <span id="completed-days-badge" class="badge">0 concluídos</span>
         </div>
 
-        <div class="calendar-controls-right">
-          <select id="calendar-letter-select">
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-            <option value="D">D</option>
-            <option value="E">E</option>
-          </select>
-          <button id="btn-clear-calendar" class="btn-ghost">Limpar marcações</button>
+        <div class="cal-month-nav">
+          <button type="button" id="btn-prev-month" class="cal-nav-arrow" title="Mês anterior">‹</button>
+          <h2 id="calendar-month-title" class="cal-month-uppercase">DEZ.</h2>
+          <button type="button" id="btn-next-month" class="cal-nav-arrow" title="Próximo mês">›</button>
         </div>
-      </div>
 
-      <div class="calendar-legend-box">
-        <p class="active-letter-text">
-          Letra ativa no calendário: <strong id="active-letter-label">Treino A</strong>
-        </p>
-        <p class="helper-text">
-          — clique no dia para aplicar ou use o seletor rápido da célula para trocar entre A, B, C, D ou E.
-        </p>
-        <div id="letter-counters" class="letter-counters">
-          <!-- Contadores A: 0 | B: 0... -->
+        <div class="cal-app-header-right">
+          <div id="cal-today-pill" class="cal-today-box" title="Voltar para hoje">9</div>
+          <button id="btn-clear-calendar" class="btn-ghost cal-clear-btn"
+            title="Limpar marcações do mês">Limpar</button>
         </div>
       </div>
 
-      <div class="calendar-month-header">
-        <h3 id="calendar-month-title">Carregando...</h3>
-        <span id="calendar-days-count" class="muted-text"></span>
+      <!-- Seletor rápido da letra ativa (A, B, C, D, E) -->
+      <div class="cal-letter-selector-bar">
+        <span class="cal-selector-label">Treino para adicionar:</span>
+        <div id="cal-letter-pills" class="cal-letter-pills">
+          <button type="button" class="cal-pill active" data-letter="A">A</button>
+          <button type="button" class="cal-pill" data-letter="B">B</button>
+          <button type="button" class="cal-pill" data-letter="C">C</button>
+          <button type="button" class="cal-pill" data-letter="D">D</button>
+          <button type="button" class="cal-pill" data-letter="E">E</button>
+        </div>
+        <div id="letter-counters" class="letter-counters"></div>
       </div>
 
+      <!-- Cabeçalho dos dias da semana (D S T Q Q S S) -->
       <div class="calendar-weekdays">
-        <div>Dom</div>
-        <div>Seg</div>
-        <div>Ter</div>
-        <div>Qua</div>
-        <div>Qui</div>
-        <div>Sex</div>
-        <div>Sáb</div>
+        <div class="sunday-text">D</div>
+        <div>S</div>
+        <div>T</div>
+        <div>Q</div>
+        <div>Q</div>
+        <div>S</div>
+        <div>S</div>
       </div>
 
+      <!-- Grade do calendário -->
       <div id="calendar-days-grid" class="calendar-days-grid">
-        <!-- Células do calendário renderizadas via JS -->
+        <!-- Células renderizadas via JS -->
+      </div>
+
+      <!-- Painel inferior estilo agenda (mostra o dia clicado e a lista de exercícios) -->
+      <div class="cal-agenda-panel">
+        <div class="cal-agenda-date-row">
+          <div class="cal-agenda-date">
+            <span id="agenda-day-num" class="agenda-big-num">11</span>
+            <span id="agenda-weekday-str" class="agenda-weekday">SEX.</span>
+          </div>
+          <span id="agenda-status-icon" class="agenda-icon">☺</span>
+        </div>
+
+        <div id="agenda-event-container" class="cal-agenda-event">
+          <!-- Detalhe do treino e lista de exercícios do dia selecionado -->
+        </div>
+
+        <!-- Barra inferior de ação rápida para marcar/remover treino no dia selecionado -->
+        <button type="button" id="btn-quick-toggle-day" class="cal-bottom-action-bar">
+          <span id="bottom-bar-text">Adic. Treino A em 11 de dez.</span>
+          <span id="bottom-bar-icon" class="plus-sign">+</span>
+        </button>
       </div>
     </section>
+
   </main>
+
+  <!-- MODAL PARA VISUALIZAR IMAGEM DO EXERCÍCIO -->
+  <div id="image-modal" class="image-modal hidden">
+    <div class="image-modal-backdrop" onclick="closeImageModal()"></div>
+    <div class="image-modal-content">
+      <div class="image-modal-header">
+        <h3 id="modal-exercise-title">Nome do Exercício</h3>
+        <button type="button" class="close-modal-btn" onclick="closeImageModal()">✕</button>
+      </div>
+      <div class="image-modal-body">
+        <img id="modal-exercise-img" src="" alt="Demonstração do exercício" />
+        <p id="modal-no-image-msg" class="hidden">Nenhuma imagem cadastrada para este exercício ainda.</p>
+      </div>
+    </div>
+  </div>
+
 
   <script src="script.js"></script>
 </body>
+
 </html>
-<!-- esse -->
+<!-- FIM -->
