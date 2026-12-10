@@ -1,83 +1,133 @@
 const EXERCISES_DB = {
   Peito: [
-    "Supino reto com barra",
-    "Supino inclinado com halteres",
-    "Supino declinado",
-    "Crucifixo reto com halteres",
-    "Peck deck",
-    "Cross over polia alta",
-    "Flexão de braço",
-    "Supino na máquina articulada"
+    "Supino reto (barra)",
+    "Supino inclinado (barra)",
+    "Supino reto (halteres)",
+    "Supino inclinado (halteres)",
+    "Crucifixo reto (halteres)",
+    "Crucifixo inclinado (halteres)",
+    "Crossover cima p/ baixo",
+    "Crossover baixo p/ cima",
+    "Pullover",
+    "Voador"
   ],
   Costas: [
     "Puxada frontal aberta",
-    "Remada curvada com barra",
     "Remada baixa triângulo",
-    "Serrote com halter",
+    "Serrote (halter)",
     "Pulldown na polia",
+    "Remada articulada",
     "Barra fixa"
   ],
   Pernas: [
     "Agachamento livre",
+    "Hack Machine",
     "Leg press 45°",
-    "Cadeira extensora",
-    "Mesa flexora",
-    "Stiff com barra",
-    "Panturrilha em pé"
+    "Leg press 90°",
+    "Extensora",
+    "Flexora",
+    "Abdutora",
+    "Adutora",
+    "Panturrilha",
+    "Sumô"
   ],
   Ombros: [
-    "Desenvolvimento com halteres",
+    "Desenvolvimento (halteres)",
     "Elevação lateral",
     "Elevação frontal",
-    "Crucifixo inverso"
+    "Face pull",
+    "Crucifixo inverso",
+    "Remada alta Polia",
+    "Encolhimento ombro (halteres)"
   ],
-  "Bíceps e Tríceps": [
-    "Rosca direta com barra",
-    "Rosca alternada",
-    "Tríceps corda na polia",
-    "Tríceps testa"
+  "Bíceps": [
+    "Rosca na polia",
+    "Rosca na polia (corda)",
+    "Rosca direta (barra)",
+    "Rosca Scott (barra)",
+    "Rosca Scott unilateral",
+    "rosca concentrada (halter)",
+    "rosca inversa (barra)",
+    "Rosca martelo (halteres)"
+  ],
+  "Tríceps": [
+    "Corda na polia",
+    "Pulley na polia",
+    "Testa (barra)",
+    "Testa (halteres)",
+    "Testa na máquina",
+    "Coice unilateral polia",
+    "Barra paralelas",
+    "Tríceps francês na polia (corda)",
+    "Tríceps francês (alter)",
+    "Tríceps francês Unilateral (halter)"
   ]
 };
 
 // Cole aqui o caminho (ex: "img/supino.jpg") ou URL da imagem/GIF de cada exercício
 const EXERCISE_IMAGES = {
   // Peito
-  "Supino reto com barra": "https://marconidesign.com.br/img/logo-marconidesign.png",
-  "Supino inclinado com halteres": "",
-  "Supino declinado": "",
-  "Crucifixo reto com halteres": "",
-  "Peck deck": "",
-  "Cross over polia alta": "",
-  "Flexão de braço": "",
-  "Supino na máquina articulada": "",
+  "Supino reto (barra)": "./img/supino-reto.gif",
+  "Supino inclinado (barra)": "",
+  "Supino reto (halteres)": "",
+  "Supino inclinado (halteres)": "",
+  "Crucifixo reto (halteres)": "",
+  "Crucifixo inclinado (halteres)": "",
+  "Crossover cima p/ baixo": "",
+  "Crossover baixo p/ cima": "",
+  "Pullover": "",
+  "Voador": "",
 
   // Costas
   "Puxada frontal aberta": "",
-  "Remada curvada com barra": "",
   "Remada baixa triângulo": "",
-  "Serrote com halter": "",
+  "Serrote (halter)": "",
   "Pulldown na polia": "",
+  "Remada articulada": "",
   "Barra fixa": "",
 
   // Pernas
   "Agachamento livre": "",
+  "Hack Machine": "",
   "Leg press 45°": "",
-  "Cadeira extensora": "",
-  "Mesa flexora": "",
-  "Stiff com barra": "",
-  "Panturrilha em pé": "",
+  "Leg press 90°": "",
+  "Extensora": "",
+  "Flexora": "",
+  "Abdutora": "",
+  "Adutora": "",
+  "Panturrilha": "",
+  "Sumô": "",
 
   // Ombros
-  "Desenvolvimento com halteres": "",
+  "Desenvolvimento (halteres)": "",
   "Elevação lateral": "",
   "Elevação frontal": "",
+  "Face pull": "",
   "Crucifixo inverso": "",
+  "Remada alta Polia": "",
+  "Encolhimento ombro (halteres)": "",
 
   // Bíceps e Tríceps
-  "Rosca direta com barra": "",
-  "Rosca alternada": "",
-  "Tríceps corda na polia": "",
-  "Tríceps testa": ""
+  "Rosca na polia": "",
+  "Rosca na polia (corda)": "",
+  "Rosca direta (barra)": "",
+  "Rosca Scott (barra)": "",
+  "Rosca Scott unilateral": "",
+  "rosca concentrada (halter)": "",
+  "rosca inversa (barra)": "",
+  "Rosca martelo (halteres)": "",
+
+  //Tríceps
+  "Corda na polia": "",
+  "Pulley na polia": "",
+  "Testa (barra)": "",
+  "Testa (halteres)": "",
+  "Testa na máquina": "",
+  "Coice unilateral polia": "",
+  "Barra paralelas": "",
+  "Tríceps francês na polia (corda)": "",
+  "Tríceps francês (alter)": "",
+  "Tríceps francês Unilateral (halter)": "",
 };
 
 
@@ -567,29 +617,44 @@ targetWorkoutSelect.addEventListener("change", (e) => {
 document.getElementById("btn-suggest").addEventListener("click", () => {
   state.workouts = {
     A: [
-      { name: EXERCISES_DB.Peito[0], series: "4", reps: "10" },
-      { name: EXERCISES_DB.Peito[1], series: "4", reps: "10" },
-      { name: EXERCISES_DB.Peito[4], series: "3", reps: "15" }
+      { name: EXERCISES_DB.Peito[0], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10" }
     ],
     B: [
-      { name: EXERCISES_DB.Costas[0], series: "4", reps: "10" },
-      { name: EXERCISES_DB.Costas[1], series: "4", reps: "10" },
-      { name: EXERCISES_DB.Costas[2], series: "3", reps: "12" }
+      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10" }
     ],
     C: [
-      { name: EXERCISES_DB.Pernas[0], series: "4", reps: "10" },
-      { name: EXERCISES_DB.Pernas[1], series: "4", reps: "12" },
-      { name: EXERCISES_DB.Pernas[2], series: "3", reps: "15" }
+      { name: EXERCISES_DB.Pernas[1], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Pernas[4], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Pernas[5], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Pernas[6], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Pernas[7], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Pernas[8], series: "3", reps: "10" },
+
+      { name: EXERCISES_DB.Ombros[0], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Ombros[1], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Ombros[2], series: "3", reps: "10" }
     ],
     D: [
-      { name: EXERCISES_DB.Ombros[0], series: "4", reps: "10" },
-      { name: EXERCISES_DB.Ombros[1], series: "4", reps: "12" },
-      { name: EXERCISES_DB.Ombros[3], series: "3", reps: "15" }
+      { name: EXERCISES_DB["Bíceps"][3], series: "3", reps: "10" },
+      { name: EXERCISES_DB["Bíceps"][5], series: "3", reps: "10" },
+      { name: EXERCISES_DB["Bíceps"][6], series: "3", reps: "10" },
+
+      { name: EXERCISES_DB["Tríceps"][1], series: "3", reps: "10" },
+      { name: EXERCISES_DB["Tríceps"][6], series: "3", reps: "10" },
+      { name: EXERCISES_DB["Tríceps"][8], series: "3", reps: "10" }
     ],
     E: [
-      { name: EXERCISES_DB["Bíceps e Tríceps"][0], series: "3", reps: "12" },
-      { name: EXERCISES_DB["Bíceps e Tríceps"][2], series: "3", reps: "12" },
-      { name: EXERCISES_DB["Bíceps e Tríceps"][3], series: "3", reps: "10" }
+      { name: EXERCISES_DB.Peito[0], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10" },
+
+      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10" }
     ]
   };
   saveState();
