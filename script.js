@@ -1,133 +1,133 @@
 const EXERCISES_DB = {
   Peito: [
-    "Supino reto (barra)",
-    "Supino inclinado (barra)",
-    "Supino reto (halteres)",
-    "Supino inclinado (halteres)",
-    "Crucifixo reto (halteres)",
-    "Crucifixo inclinado (halteres)",
-    "Crossover cima p/ baixo",
-    "Crossover baixo p/ cima",
-    "Pullover",
-    "Voador"
+    "Peito: Supino reto (barra)",
+    "Peito: Supino inclinado (barra)",
+    "Peito: Supino reto (halteres)",
+    "Peito: Supino inclinado (halteres)",
+    "Peito: Crucifixo reto (halteres)",
+    "Peito: Crucifixo inclinado (halteres)",
+    "Peito: Crossover cima p/ baixo",
+    "Peito: Crossover baixo p/ cima",
+    "Peito: Pullover",
+    "Peito: Voador"
   ],
   Costas: [
-    "Puxada frontal aberta",
-    "Remada baixa triângulo",
-    "Serrote (halter)",
-    "Pulldown na polia",
-    "Remada articulada",
-    "Barra fixa"
+    "Costas: Puxada frontal aberta",
+    "Costas: Remada baixa triângulo",
+    "Costas: Serrote (halter)",
+    "Costas: Pulldown na polia",
+    "Costas: Remada articulada",
+    "Costas: Barra fixa"
   ],
   Pernas: [
-    "Agachamento livre",
-    "Hack Machine",
-    "Leg press 45°",
-    "Leg press 90°",
-    "Extensora",
-    "Flexora",
-    "Abdutora",
-    "Adutora",
-    "Panturrilha",
-    "Sumô"
+    "Pernas: Agachamento livre",
+    "Pernas: Hack Machine",
+    "Pernas: Leg press 45°",
+    "Pernas: Leg press 90°",
+    "Pernas: Extensora",
+    "Pernas: Flexora",
+    "Pernas: Abdutora",
+    "Pernas: Adutora",
+    "Pernas: Panturrilha",
+    "Pernas: Sumô"
   ],
   Ombros: [
-    "Desenvolvimento (halteres)",
-    "Elevação lateral",
-    "Elevação frontal",
-    "Face pull",
-    "Crucifixo inverso",
-    "Remada alta Polia",
-    "Encolhimento ombro (halteres)"
+    "Ombros: Desenvolvimento (halteres)",
+    "Ombros: Elevação lateral",
+    "Ombros: Elevação frontal",
+    "Ombros: Face pull",
+    "Ombros: Crucifixo inverso",
+    "Ombros: Remada alta Polia",
+    "Ombros: Encolhimento ombro (halteres)"
   ],
-  "Bíceps": [
-    "Rosca na polia",
-    "Rosca na polia (corda)",
-    "Rosca direta (barra)",
-    "Rosca Scott (barra)",
-    "Rosca Scott unilateral",
-    "rosca concentrada (halter)",
-    "rosca inversa (barra)",
-    "Rosca martelo (halteres)"
+  Bíceps: [
+    "Bíceps: Rosca na polia",
+    "Bíceps: Rosca na polia (corda)",
+    "Bíceps: Rosca direta (barra)",
+    "Bíceps: Rosca Scott (barra)",
+    "Bíceps: Rosca Scott unilateral",
+    "Bíceps: Rosca concentrada (halter)",
+    "Bíceps: Rosca inversa (barra)",
+    "Bíceps: Rosca martelo (halteres)"
   ],
-  "Tríceps": [
-    "Corda na polia",
-    "Pulley na polia",
-    "Testa (barra)",
-    "Testa (halteres)",
-    "Testa na máquina",
-    "Coice unilateral polia",
-    "Barra paralelas",
-    "Tríceps francês na polia (corda)",
-    "Tríceps francês (alter)",
-    "Tríceps francês Unilateral (halter)"
+  Tríceps: [
+    "Tríceps: Corda na polia",
+    "Tríceps: Pulley na polia",
+    "Tríceps: Testa (barra)",
+    "Tríceps: Testa (halteres)",
+    "Tríceps: Testa na máquina",
+    "Tríceps: Coice unilateral polia",
+    "Tríceps: Barra paralelas",
+    "Tríceps: Tríceps francês na polia (corda)",
+    "Tríceps: Tríceps francês (alter)",
+    "Tríceps: Tríceps francês Unilateral (halter)"
   ]
 };
 
 // Cole aqui o caminho (ex: "img/supino.jpg") ou URL da imagem/GIF de cada exercício
 const EXERCISE_IMAGES = {
   // Peito
-  "Supino reto (barra)": "./img/supino-reto.gif",
-  "Supino inclinado (barra)": "",
-  "Supino reto (halteres)": "",
-  "Supino inclinado (halteres)": "",
-  "Crucifixo reto (halteres)": "",
-  "Crucifixo inclinado (halteres)": "",
-  "Crossover cima p/ baixo": "",
-  "Crossover baixo p/ cima": "",
-  "Pullover": "",
-  "Voador": "",
+  "Peito: Supino reto (barra)": "./img/supino-reto.gif",
+  "Peito: Supino inclinado (barra)": "",
+  "Peito: Supino reto (halteres)": "",
+  "Peito: Supino inclinado (halteres)": "",
+  "Peito: Crucifixo reto (halteres)": "",
+  "Peito: Crucifixo inclinado (halteres)": "",
+  "Peito: Crossover cima p/ baixo": "",
+  "Peito: Crossover baixo p/ cima": "",
+  "Peito: Pullover": "",
+  "Peito: Voador": "",
 
   // Costas
-  "Puxada frontal aberta": "",
-  "Remada baixa triângulo": "",
-  "Serrote (halter)": "",
-  "Pulldown na polia": "",
-  "Remada articulada": "",
-  "Barra fixa": "",
+  "Costas: Puxada frontal aberta": "",
+  "Costas: Remada baixa triângulo": "",
+  "Costas: Serrote (halter)": "",
+  "Costas: Pulldown na polia": "",
+  "Costas: Remada articulada": "",
+  "Costas: Barra fixa": "",
 
   // Pernas
-  "Agachamento livre": "",
-  "Hack Machine": "",
-  "Leg press 45°": "",
-  "Leg press 90°": "",
-  "Extensora": "",
-  "Flexora": "",
-  "Abdutora": "",
-  "Adutora": "",
-  "Panturrilha": "",
-  "Sumô": "",
+  "Pernas: Agachamento livre": "",
+  "Pernas: Hack Machine": "",
+  "Pernas: Leg press 45°": "",
+  "Pernas: Leg press 90°": "",
+  "Pernas: Extensora": "",
+  "Pernas: Flexora": "",
+  "Pernas: Abdutora": "",
+  "Pernas: Adutora": "",
+  "Pernas: Panturrilha": "",
+  "Pernas: Sumô": "",
 
   // Ombros
-  "Desenvolvimento (halteres)": "",
-  "Elevação lateral": "",
-  "Elevação frontal": "",
-  "Face pull": "",
-  "Crucifixo inverso": "",
-  "Remada alta Polia": "",
-  "Encolhimento ombro (halteres)": "",
+  "Ombros: Desenvolvimento (halteres)": "",
+  "Ombros: Elevação lateral": "",
+  "Ombros: Elevação frontal": "",
+  "Ombros: Face pull": "",
+  "Ombros: Crucifixo inverso": "",
+  "Ombros: Remada alta Polia": "",
+  "Ombros: Encolhimento ombro (halteres)": "",
 
-  // Bíceps e Tríceps
-  "Rosca na polia": "",
-  "Rosca na polia (corda)": "",
-  "Rosca direta (barra)": "",
-  "Rosca Scott (barra)": "",
-  "Rosca Scott unilateral": "",
-  "rosca concentrada (halter)": "",
-  "rosca inversa (barra)": "",
-  "Rosca martelo (halteres)": "",
+  // Bíceps
+  "Bíceps: Rosca na polia": "",
+  "Bíceps: Rosca na polia (corda)": "",
+  "Bíceps: Rosca direta (barra)": "",
+  "Bíceps: Rosca Scott (barra)": "",
+  "Bíceps: Rosca Scott unilateral": "",
+  "Bíceps: rosca concentrada (halter)": "",
+  "Bíceps: rosca inversa (barra)": "",
+  "Bíceps: Rosca martelo (halteres)": "",
 
   //Tríceps
-  "Corda na polia": "",
-  "Pulley na polia": "",
-  "Testa (barra)": "",
-  "Testa (halteres)": "",
-  "Testa na máquina": "",
-  "Coice unilateral polia": "",
-  "Barra paralelas": "",
-  "Tríceps francês na polia (corda)": "",
-  "Tríceps francês (alter)": "",
-  "Tríceps francês Unilateral (halter)": "",
+  "Tríceps: Corda na polia": "",
+  "Tríceps: Pulley na polia": "",
+  "Tríceps: Testa (barra)": "",
+  "Tríceps: Testa (halteres)": "",
+  "Tríceps: Testa na máquina": "",
+  "Tríceps: Coice unilateral polia": "",
+  "Tríceps: Barra paralelas": "",
+  "Tríceps: Tríceps francês na polia (corda)": "",
+  "Tríceps: Tríceps francês (alter)": "",
+  "Tríceps: Tríceps francês Unilateral (halter)": "",
 };
 
 
@@ -175,16 +175,19 @@ const calendarMonthTitle = document.getElementById("calendar-month-title");
 const calendarDaysCount = document.getElementById("calendar-days-count");
 
 // 1. Renderiza exercícios do grupo muscular (apenas o nome)
+// 1. Renderiza exercícios do grupo muscular (remove o prefixo "Grupo: " apenas na exibição dos cards)
 function renderExercises() {
   const list = EXERCISES_DB[state.selectedMuscle] || [];
   exerciseGrid.innerHTML = "";
 
   list.forEach((exerciseName) => {
+    const displayName = exerciseName.replace(`${state.selectedMuscle}: `, "");
+
     const card = document.createElement("div");
     card.className = "exercise-card";
     card.innerHTML = `
       <div class="exercise-card-top">
-        <div class="exercise-name">${exerciseName}</div>
+        <div class="exercise-name">${displayName}</div>
         <span class="add-icon">⊕</span>
       </div>
     `;
@@ -192,6 +195,7 @@ function renderExercises() {
     exerciseGrid.appendChild(card);
   });
 }
+
 
 function getTotalExercisesCount() {
   return LETTERS.reduce((sum, l) => sum + state.workouts[l].length, 0);
