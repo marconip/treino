@@ -37,6 +37,7 @@ const EXERCISES_DB = {
     "Ombros: Elevação frontal",
     "Ombros: Face pull",
     "Ombros: Crucifixo inverso",
+    "Ombros: Elevação frontal (polia)",
     "Ombros: Remada alta Polia",
     "Ombros: Encolhimento ombro (halteres)"
   ],
@@ -104,6 +105,7 @@ const EXERCISE_IMAGES = {
   "Ombros: Elevação frontal": "",
   "Ombros: Face pull": "",
   "Ombros: Crucifixo inverso": "",
+  "Ombros: Elevação frontal (polia)": "",
   "Ombros: Remada alta Polia": "",
   "Ombros: Encolhimento ombro (halteres)": "",
 
@@ -145,7 +147,7 @@ const MONTH_NAMES = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
 ];
 
-const MAX_EXERCISES = 25;
+const MAX_EXERCISES = 30;
 
 // Estado da aplicação (carrega do localStorage se existir)
 let state = JSON.parse(localStorage.getItem("treinoAppState")) || {
@@ -188,7 +190,7 @@ function renderExercises() {
     card.innerHTML = `
       <div class="exercise-card-top">
         <div class="exercise-name">${displayName}</div>
-        <span class="add-icon">⊕</span>
+        <span class="add-icon">✚</span>
       </div>
     `;
     card.addEventListener("click", () => addExerciseToWorkout(exerciseName));
@@ -203,7 +205,7 @@ function getTotalExercisesCount() {
 
 function addExerciseToWorkout(exerciseName) {
   if (getTotalExercisesCount() >= MAX_EXERCISES) {
-    alert("Limite máximo de 25 exercícios na ficha semanal atingido!");
+    alert("Limite máximo de 30 exercícios na ficha semanal atingido!");
     return;
   }
   state.workouts[state.targetWorkout].push({
@@ -276,7 +278,7 @@ function renderWorkouts() {
                   />
                   </div>
                   <div class="input-field-group">
-                  <label>Reps</label>
+                  <label>Repetições</label>
                   <input 
                   type="text" 
                   placeholder="Ex: 12" 
@@ -382,7 +384,7 @@ function renderCalendar() {
   }
 
   // Botão quadrado com o número do dia atual (volta para hoje ao clicar)
-  const todayPill = document.getElementById("cal-today-pill");
+  const todayPill = document.querySelector("#cal-today-pill span");
   if (todayPill) {
     todayPill.textContent = realTodayDay;
     todayPill.onclick = () => {
