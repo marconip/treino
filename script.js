@@ -667,20 +667,78 @@ document.getElementById("btn-suggest").addEventListener("click", () => {
   renderWorkouts();
   renderCalendar();
 });
+
+
+// Controle do Modal de Confirmação
+const confirmModal = document.getElementById("confirm-modal");
+const confirmModalTitle = document.getElementById("confirm-modal-title");
+const confirmModalMessage = document.getElementById("confirm-modal-message");
+const btnCancelConfirm = document.getElementById("btn-cancel-confirm");
+const btnAcceptConfirm = document.getElementById("btn-accept-confirm");
+
+let pendingClearAction = null;
+
+function openConfirmModal(title, message, onConfirm) {
+  confirmModalTitle.textContent = title;
+  confirmModalMessage.textContent = message;
+  pendingClearAction = onConfirm;
+  confirmModal.classList.remove("hidden");
+}
+
+function closeConfirmModal() {
+  confirmModal.classList.add("hidden");
+  pendingClearAction = null;
+}
+
+btnCancelConfirm.addEventListener("click", closeConfirmModal);
+
+btnAcceptConfirm.addEventListener("click", () => {
+  if (typeof pendingClearAction === "function") {
+    pendingClearAction();
+  }
+  closeConfirmModal();
+});
+
+// Fecha qualquer modal aberto ao pressionar a tecla ESC
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeConfirmModal();
+    closeImageModal();
+  }
+});
+
+// Botão "Limpar Tudo" da Ficha Semanal
 document.getElementById("btn-clear-workouts").addEventListener("click", () => {
-  state.workouts = { A: [], B: [], C: [], D: [], E: [] };
-  saveState();
-  renderWorkouts();
-  renderCalendar();
+  openConfirmModal(
+    "Limpar toda a ficha semanal?",
+    "Tem certeza que deseja apagar todos os exercícios, séries e repetições dos treinos A, B, C, D e E? Essa ação não pode ser desfeita.",
+    () => {
+      state.workouts = { A: [], B: [], C: [], D: [], E: [] };
+      saveState();
+      renderWorkouts();
+      renderCalendar();
+    }
+  );
 });
+
+// Botão "Limpar Tudo" do Calendário
 document.getElementById("btn-clear-calendar").addEventListener("click", () => {
-  state.calendarMarks = {};
-  saveState();
-  renderCalendar();
+  openConfirmModal(
+    "Limpar histórico do calendário?",
+    "Tem certeza que deseja remover todas as marcações de treinos concluídos do calendário? Essa ação apagará seu histórico salvo e não pode ser desfeita.",
+    () => {
+      state.calendarMarks = {};
+      saveState();
+      renderCalendar();
+    }
+  );
 });
+
 // Inicialização
 muscleSelect.value = state.selectedMuscle;
 renderExercises();
 renderWorkouts();
 renderCalendar();
+//FIM
+
 //FIM

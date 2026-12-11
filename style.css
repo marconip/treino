@@ -887,4 +887,54 @@ button {
 }
 
 
+/* Modal de Confirmação (Prevenção de erro) */
+.confirm-modal-box {
+  max-width: 400px;
+  padding: 20px;
+}
+
+.confirm-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.confirm-warning-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.confirm-modal-header h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.confirm-modal-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 20px;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-danger {
+  background-color: #f28b82;
+  color: #181a1b;
+  border: 1px solid #f28b82;
+  font-weight: 600;
+}
+
+.btn-danger:hover {
+  background-color: #f6a29b;
+  border-color: #f6a29b;
+}
+
+
 /*FIM*/

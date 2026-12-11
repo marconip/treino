@@ -76,8 +76,8 @@
 
         <div class="cal-app-header-right">
           <div id="cal-today-pill" class="cal-today-box" title="Voltar para hoje"><span>0</span> Hoje</div>
-          <button id="btn-clear-calendar" class="btn-ghost cal-clear-btn"
-            title="Limpar marcações do mês">Limpar Tudo</button>
+          <button id="btn-clear-calendar" class="btn-ghost cal-clear-btn" title="Limpar marcações do mês">Limpar
+            Tudo</button>
         </div>
       </div>
 
@@ -144,6 +144,25 @@
       <div class="image-modal-body">
         <img id="modal-exercise-img" src="" alt="Demonstração do exercício" />
         <p id="modal-no-image-msg" class="hidden">Nenhuma imagem cadastrada para este exercício ainda.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO PARA LIMPAR DADOS -->
+  <div id="confirm-modal" class="image-modal hidden" role="dialog" aria-modal="true"
+    aria-labelledby="confirm-modal-title">
+    <div class="image-modal-backdrop" onclick="closeConfirmModal()"></div>
+    <div class="image-modal-content confirm-modal-box">
+      <div class="confirm-modal-header">
+        <span class="confirm-warning-icon">⚠️</span>
+        <h3 id="confirm-modal-title">Tem certeza que deseja limpar tudo?</h3>
+      </div>
+      <p id="confirm-modal-message" class="confirm-modal-text">
+        Esta ação removerá todos os dados salvos e não poderá ser desfeita.
+      </p>
+      <div class="confirm-modal-actions">
+        <button type="button" id="btn-cancel-confirm" class="btn-secondary">Cancelar</button>
+        <button type="button" id="btn-accept-confirm" class="btn-danger">Sim, limpar tudo</button>
       </div>
     </div>
   </div>
