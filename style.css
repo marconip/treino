@@ -9,11 +9,11 @@
   --text-muted: #6c7278;
 
   /* Cores por letra de treino */
-  --color-A: #8ab4f8;
-  --color-B: #81c995;
+  --color-A: #478dff;
+  --color-B: #5fff8c;
   --color-C: #fdd663;
-  --color-D: #f28b82;
-  --color-E: #c58af9;
+  --color-D: #ff796d;
+  --color-E: #c583ff;
 }
 
 * {
@@ -44,6 +44,10 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   padding: 18px;
+}
+
+.muscle-title {
+  text-align: center;
 }
 
 /* Controles superiores */
@@ -210,9 +214,29 @@ button {
   transition: border-color 0.15s;
 }
 
-.workout-box.active {
+.workout-box.active[data-letter="A"] {
   border-color: var(--color-A);
   box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.25);
+}
+
+.workout-box.active[data-letter="B"] {
+  border-color: var(--color-B);
+  box-shadow: 0 0 0 1px rgba(129, 201, 149, 0.25);
+}
+
+.workout-box.active[data-letter="C"] {
+  border-color: var(--color-C);
+  box-shadow: 0 0 0 1px rgba(253, 214, 99, 0.25);
+}
+
+.workout-box.active[data-letter="D"] {
+  border-color: var(--color-D);
+  box-shadow: 0 0 0 1px rgba(242, 139, 130, 0.25);
+}
+
+.workout-box.active[data-letter="E"] {
+  border-color: var(--color-E);
+  box-shadow: 0 0 0 1px rgba(197, 138, 249, 0.25);
 }
 
 .workout-box-header {
@@ -240,13 +264,29 @@ button {
   font-size: 0.8rem;
   font-weight: 700;
   background-color: var(--bg-item);
-  color: var(--text-secondary);
-}
-
-.workout-box.active .letter-pill {
-  background-color: var(--color-A);
   color: #111;
 }
+
+.letter-pill[data-letter="A"] {
+  background-color: var(--color-A);
+}
+
+.letter-pill[data-letter="B"] {
+  background-color: var(--color-B);
+}
+
+.letter-pill[data-letter="C"] {
+  background-color: var(--color-C);
+}
+
+.letter-pill[data-letter="D"] {
+  background-color: var(--color-D);
+}
+
+.letter-pill[data-letter="E"] {
+  background-color: var(--color-E);
+}
+
 
 .workout-count {
   font-size: 0.82rem;
@@ -344,7 +384,7 @@ button {
 
 /* Calendário */
 .calendar-samsung-theme {
-  background-color: #000000;
+  background-color: #212426;
   border: 1px solid #1f2224;
   border-radius: 22px;
   padding: 20px 16px;
@@ -467,6 +507,7 @@ button {
   border-color: var(--color-E);
 }
 
+
 .letter-counters {
   display: flex;
   gap: 10px;
@@ -477,12 +518,12 @@ button {
 .counter-item {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height:10px;
   border-radius: 50%;
 }
 
@@ -672,7 +713,7 @@ button {
 /* Botão pílula inferior ("Adic. em 11 de dez. +") */
 .cal-bottom-action-bar {
   width: 100%;
-  background-color: #242629;
+  background-color: #090a0b;
   hover: #2d3034;
   border: none;
   border-radius: 999px;
@@ -687,7 +728,7 @@ button {
 }
 
 .cal-bottom-action-bar:hover {
-  background-color: #2e3135;
+  background-color: #121315;
   color: #ffffff;
 }
 
@@ -700,8 +741,10 @@ button {
 /* Navegação de mês (< DEZ. >) */
 .cal-month-nav {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 12px;
+  margin-bottom: 15px;
 }
 
 .cal-nav-arrow {
@@ -765,6 +808,18 @@ button {
 
 
 @media (max-width: 600px) {
+  .section-header {
+    justify-content: center;
+  }
+
+  .header-actions {
+    gap: 88px;
+  }
+
+  .cal-letter-selector-bar {
+    justify-content: center;
+  }
+
   .exercise-grid {
     grid-template-columns: repeat(2, 1fr);
   }

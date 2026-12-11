@@ -12,6 +12,9 @@
   <main class="container">
     <!-- SEÇÃO 1: SELEÇÃO DE EXERCÍCIOS -->
     <section class="card-section">
+      <div class="muscle-title">
+        <h2>Treinos</h2>
+      </div>
       <div class="top-controls">
         <div class="control-group">
           <label for="muscle-select">Grupo muscular</label>
@@ -63,22 +66,20 @@
     <!-- SEÇÃO 3: CALENDÁRIO DE TREINOS CONCLUÍDOS -->
     <section class="card-section calendar-samsung-theme">
       <!-- Topo estilo app com navegação de mês -->
+      <div class="cal-month-nav">
+        <button type="button" id="btn-prev-month" class="cal-nav-arrow" title="Mês anterior">‹</button>
+        <h2 id="calendar-month-title" class="cal-month-uppercase">DEZ.</h2>
+        <button type="button" id="btn-next-month" class="cal-nav-arrow" title="Próximo mês">›</button>
+      </div>
       <div class="cal-app-header">
         <div class="cal-app-header-left">
           <span id="completed-days-badge" class="badge">0 concluídos</span>
         </div>
-
-        <div class="cal-month-nav">
-          <button type="button" id="btn-prev-month" class="cal-nav-arrow" title="Mês anterior">‹</button>
-          <h2 id="calendar-month-title" class="cal-month-uppercase">DEZ.</h2>
-          <button type="button" id="btn-next-month" class="cal-nav-arrow" title="Próximo mês">›</button>
-        </div>
-
         <div class="cal-app-header-right">
-          <div id="cal-today-pill" class="cal-today-box" title="Voltar para hoje"><span>0</span> Hoje</div>
-          <button id="btn-clear-calendar" class="btn-ghost cal-clear-btn" title="Limpar marcações do mês">Limpar
-            Tudo</button>
+          <div id="cal-today-pill" class="cal-today-box" title="Voltar para hoje"><span>0</span></div>
         </div>
+        <button id="btn-clear-calendar" class="btn-ghost cal-clear-btn" title="Limpar marcações do mês">Limpar
+          Tudo</button>
       </div>
 
       <!-- Seletor rápido da letra ativa (A, B, C, D, E) -->

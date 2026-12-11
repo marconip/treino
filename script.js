@@ -135,11 +135,11 @@ const EXERCISE_IMAGES = {
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 const LETTER_COLORS = {
-  A: "#8ab4f8",
-  B: "#81c995",
+  A: "#478dff",
+  B: "#5fff8c",
   C: "#fdd663",
-  D: "#f28b82",
-  E: "#c58af9"
+  D: "#ff796d",
+  E: "#c583ff"
 };
 
 const MONTH_NAMES = [
@@ -244,6 +244,7 @@ function renderWorkouts() {
 
     const box = document.createElement("div");
     box.className = `workout-box ${isActive ? "active" : ""}`;
+    box.setAttribute("data-letter", letter);
     box.addEventListener("click", () => {
       state.targetWorkout = letter;
       saveState();
@@ -298,13 +299,14 @@ function renderWorkouts() {
     box.innerHTML = `
       <div class="workout-box-header">
         <div class="workout-title-wrap">
-          <span class="letter-pill">${letter}</span>
+          <span class="letter-pill" data-letter="${letter}">${letter}</span>
           <span>Treino ${letter}</span>
         </div>
         <span class="workout-count">${list.length}</span>
       </div>
       ${bodyHTML}
     `;
+
 
     workoutsGrid.appendChild(box);
   });
@@ -386,7 +388,7 @@ function renderCalendar() {
   // Botão quadrado com o número do dia atual (volta para hoje ao clicar)
   const todayPill = document.querySelector("#cal-today-pill span");
   if (todayPill) {
-    todayPill.textContent = realTodayDay;
+    todayPill.textContent = realTodayDay + " Hoje";
     todayPill.onclick = () => {
       viewYear = realTodayYear;
       viewMonth = realTodayMonth;
@@ -449,7 +451,7 @@ function renderCalendar() {
     (l) => `
     <div class="counter-item">
       <span class="dot" style="background-color: ${LETTER_COLORS[l]}"></span>
-      <span>${l}:${counts[l]}</span>
+      <span class="dot-text" style="color: ${LETTER_COLORS[l]}">${l}:${counts[l]}</span>
     </div>
   `
   ).join("");
@@ -543,13 +545,15 @@ function updateAgendaPanel(year, month, day) {
       const color = LETTER_COLORS[assignedLetter];
       const exercises = state.workouts[assignedLetter] || [];
 
+      let eventTitle = `Treino ${assignedLetter} concluído`;
       let exercisesHTML = "";
+
       if (exercises.length > 0) {
         const listItems = exercises
           .map((ex) => {
             const seriesText = ex.series ? `${ex.series}x` : "";
             const repsText = ex.reps ? `${ex.reps}` : "";
-            const meta = seriesText || repsText ? `${seriesText}${repsText}` : "Concluído";
+            const meta = seriesText || repsText ? `${seriesText}${repsText}` : "Séries vazias";
             return `
               <li>
                 <span>${ex.name}</span>
@@ -560,6 +564,7 @@ function updateAgendaPanel(year, month, day) {
           .join("");
         exercisesHTML = `<ul class="agenda-exercise-list">${listItems}</ul>`;
       } else {
+        eventTitle = `Treino ${assignedLetter} vazio`;
         exercisesHTML = `<span class="agenda-event-sub">Nenhum exercício cadastrado na ficha do Treino ${assignedLetter}.</span>`;
       }
 
@@ -568,7 +573,7 @@ function updateAgendaPanel(year, month, day) {
           <span class="agenda-event-time">Treino</span>
           <div class="agenda-event-pill-bar" style="background-color: ${color};"></div>
           <div class="agenda-event-info" style="flex: 1;">
-            <span class="agenda-event-title">Treino ${assignedLetter} concluído</span>
+            <span class="agenda-event-title">${eventTitle}</span>
             ${exercisesHTML}
           </div>
         </div>
@@ -606,6 +611,7 @@ function updateAgendaPanel(year, month, day) {
     };
   }
 }
+
 
 // Eventos dos controles
 muscleSelect.addEventListener("change", (e) => {
