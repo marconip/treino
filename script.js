@@ -162,6 +162,27 @@ function saveState() {
   localStorage.setItem("treinoAppState", JSON.stringify(state));
 }
 
+function getCalendarEntry(dateKey) {
+  const raw = state.calendarMarks[dateKey];
+  if (!raw) return null;
+
+  if (typeof raw === "string") {
+    const frozen = {
+      letter: raw,
+      exercises: JSON.parse(JSON.stringify(state.workouts[raw] || []))
+    };
+    state.calendarMarks[dateKey] = frozen;
+    saveState();
+    return frozen;
+  }
+
+  return {
+    letter: raw.letter,
+    exercises: Array.isArray(raw.exercises) ? raw.exercises : []
+  };
+}
+
+
 // Elementos DOM
 const muscleSelect = document.getElementById("muscle-select");
 const targetWorkoutSelect = document.getElementById("target-workout-select");
@@ -438,10 +459,13 @@ function renderCalendar() {
   const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
   let completedCount = 0;
 
-  Object.entries(state.calendarMarks).forEach(([key, letter]) => {
-    if (key.startsWith(monthPrefix) && counts[letter] !== undefined) {
-      counts[letter]++;
-      completedCount++;
+  Object.keys(state.calendarMarks).forEach((key) => {
+    if (key.startsWith(monthPrefix)) {
+      const entry = getCalendarEntry(key);
+      if (entry && counts[entry.letter] !== undefined) {
+        counts[entry.letter]++;
+        completedCount++;
+      }
     }
   });
 
@@ -470,7 +494,8 @@ function renderCalendar() {
   // Dias do mês exibido
   for (let day = 1; day <= totalDays; day++) {
     const dateKey = `${monthPrefix}${day}`;
-    const assignedLetter = state.calendarMarks[dateKey] || null;
+    const entry = getCalendarEntry(dateKey);
+    const assignedLetter = entry ? entry.letter : null;
     const isToday =
       viewYear === realTodayYear &&
       viewMonth === realTodayMonth &&
@@ -528,7 +553,8 @@ function updateAgendaPanel(year, month, day) {
   const dateObj = new Date(year, month, day);
   const weekdayStr = SHORT_WEEKDAYS[dateObj.getDay()];
   const dateKey = `${year}-${month}-${day}`;
-  const assignedLetter = state.calendarMarks[dateKey] || null;
+  const entry = getCalendarEntry(dateKey);
+  const assignedLetter = entry ? entry.letter : null;
 
   const agendaDayNum = document.getElementById("agenda-day-num");
   const agendaWeekdayStr = document.getElementById("agenda-weekday-str");
@@ -541,9 +567,9 @@ function updateAgendaPanel(year, month, day) {
   if (agendaWeekdayStr) agendaWeekdayStr.textContent = weekdayStr;
 
   if (agendaEventContainer) {
-    if (assignedLetter) {
+    if (entry) {
       const color = LETTER_COLORS[assignedLetter];
-      const exercises = state.workouts[assignedLetter] || [];
+      const exercises = entry.exercises;
 
       let eventTitle = `Treino ${assignedLetter} concluído`;
       let exercisesHTML = "";
@@ -601,16 +627,23 @@ function updateAgendaPanel(year, month, day) {
     }
 
     btnQuickToggle.onclick = () => {
-      if (state.calendarMarks[dateKey] === state.activeCalendarLetter) {
+      const currentEntry = getCalendarEntry(dateKey);
+      if (currentEntry && currentEntry.letter === state.activeCalendarLetter) {
         delete state.calendarMarks[dateKey];
       } else {
-        state.calendarMarks[dateKey] = state.activeCalendarLetter;
+        state.calendarMarks[dateKey] = {
+          letter: state.activeCalendarLetter,
+          exercises: JSON.parse(JSON.stringify(state.workouts[state.activeCalendarLetter] || []))
+        };
       }
       saveState();
       renderCalendar();
     };
   }
 }
+
+
+
 
 
 // Eventos dos controles
@@ -745,6 +778,3 @@ muscleSelect.value = state.selectedMuscle;
 renderExercises();
 renderWorkouts();
 renderCalendar();
-//FIM
-
-//FIM
