@@ -115,8 +115,8 @@ const EXERCISE_IMAGES = {
   "Bíceps: Rosca direta (barra)": "",
   "Bíceps: Rosca Scott (barra)": "",
   "Bíceps: Rosca Scott unilateral": "",
-  "Bíceps: rosca concentrada (halter)": "",
-  "Bíceps: rosca inversa (barra)": "",
+  "Bíceps: Rosca concentrada (halter)": "",
+  "Bíceps: Rosca inversa (barra)": "",
   "Bíceps: Rosca martelo (halteres)": "",
 
   //Tríceps
@@ -182,6 +182,19 @@ function getCalendarEntry(dateKey) {
   };
 }
 
+// Compara os exercícios salvos no dia do calendário com os exercícios atuais da ficha semanal
+function hasWorkoutChanged(savedExercises, currentExercises) {
+  const normalize = (list) =>
+    (list || []).map((ex) => ({
+      name: ex.name || "",
+      series: String(ex.series || "").trim(),
+      reps: String(ex.reps || "").trim()
+    }));
+
+  return JSON.stringify(normalize(savedExercises)) !== JSON.stringify(normalize(currentExercises));
+}
+
+
 
 // Elementos DOM
 const muscleSelect = document.getElementById("muscle-select");
@@ -197,59 +210,82 @@ const calendarDaysGrid = document.getElementById("calendar-days-grid");
 const calendarMonthTitle = document.getElementById("calendar-month-title");
 const calendarDaysCount = document.getElementById("calendar-days-count");
 
-// 1. Renderiza exercícios do grupo muscular (apenas o nome)
-// 1. Renderiza exercícios do grupo muscular (remove o prefixo "Grupo: " apenas na exibição dos cards)
+// 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados no treino destino
+// 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados no treino destino
 function renderExercises() {
   const list = EXERCISES_DB[state.selectedMuscle] || [];
+  const currentWorkoutList = state.workouts[state.targetWorkout] || [];
   exerciseGrid.innerHTML = "";
 
   list.forEach((exerciseName) => {
     const displayName = exerciseName.replace(`${state.selectedMuscle}: `, "");
+    const alreadyAdded = currentWorkoutList.some((item) => item.name === exerciseName);
 
     const card = document.createElement("div");
-    card.className = "exercise-card";
+    card.className = `exercise-card ${alreadyAdded ? "disabled" : ""}`;
+    card.title = alreadyAdded
+      ? `Já adicionado ao Treino ${state.targetWorkout}`
+      : `Adicionar ao Treino ${state.targetWorkout}`;
+
     card.innerHTML = `
       <div class="exercise-card-top">
         <div class="exercise-name">${displayName}</div>
-        <span class="add-icon">✚</span>
+        <div class="exercise-card-actions">
+          <span class="add-icon adicionado">${alreadyAdded ? "<i class='bi bi-check-square-fill'></i>" : "<i class='bi bi-plus-square'></i>"}</span>
+          <a href="javascript:void(0)" class="add-icon" title="Ver imagem do exercício" onclick="openExerciseImage('${exerciseName}', event)"><i class='bi bi-image'></i></a>
+        </div>
       </div>
     `;
-    card.addEventListener("click", () => addExerciseToWorkout(exerciseName));
+
+    if (!alreadyAdded) {
+      card.addEventListener("click", () => addExerciseToWorkout(exerciseName));
+    }
+
     exerciseGrid.appendChild(card);
   });
 }
-
 
 function getTotalExercisesCount() {
   return LETTERS.reduce((sum, l) => sum + state.workouts[l].length, 0);
 }
 
 function addExerciseToWorkout(exerciseName) {
+  const alreadyExists = state.workouts[state.targetWorkout].some(
+    (item) => item.name === exerciseName
+  );
+  if (alreadyExists) return;
+
   if (getTotalExercisesCount() >= MAX_EXERCISES) {
     alert("Limite máximo de 30 exercícios na ficha semanal atingido!");
     return;
   }
+
   state.workouts[state.targetWorkout].push({
     name: exerciseName,
     series: "",
     reps: ""
   });
   saveState();
+  renderExercises();
   renderWorkouts();
+  renderCalendar();
 }
 
 function updateExerciseField(letter, index, field, value) {
   if (state.workouts[letter] && state.workouts[letter][index]) {
     state.workouts[letter][index][field] = value;
     saveState();
+    updateAgendaPanel(viewYear, viewMonth, selectedCalendarDay);
   }
 }
 
 function removeExerciseFromWorkout(letter, index, event) {
-  event.stopPropagation();
+  if (event) event.stopPropagation();
   state.workouts[letter].splice(index, 1);
   saveState();
+  renderExercises();
   renderWorkouts();
+  renderCalendar();
 }
 
 // 2. Renderiza cards da Ficha Semanal (A - E) com campos de Séries e Repetições
@@ -269,8 +305,10 @@ function renderWorkouts() {
     box.addEventListener("click", () => {
       state.targetWorkout = letter;
       saveState();
+      renderExercises();
       renderWorkouts();
     });
+
 
     let bodyHTML = "";
     if (list.length === 0) {
@@ -555,13 +593,13 @@ function updateAgendaPanel(year, month, day) {
   const dateKey = `${year}-${month}-${day}`;
   const entry = getCalendarEntry(dateKey);
   const assignedLetter = entry ? entry.letter : null;
-
   const agendaDayNum = document.getElementById("agenda-day-num");
   const agendaWeekdayStr = document.getElementById("agenda-weekday-str");
   const agendaEventContainer = document.getElementById("agenda-event-container");
   const bottomBarText = document.getElementById("bottom-bar-text");
   const bottomBarIcon = document.getElementById("bottom-bar-icon");
   const btnQuickToggle = document.getElementById("btn-quick-toggle-day");
+  const btnSyncWorkout = document.getElementById("btn-sync-day-workout");
 
   if (agendaDayNum) agendaDayNum.textContent = day;
   if (agendaWeekdayStr) agendaWeekdayStr.textContent = weekdayStr;
@@ -611,20 +649,61 @@ function updateAgendaPanel(year, month, day) {
     }
   }
 
-  // Botão inferior: adiciona ou remove o treino ativo no dia selecionado
+  // Botão inferior: adiciona, troca ou remove o treino ativo no dia selecionado
   if (bottomBarText && btnQuickToggle) {
     const isSameWorkout = assignedLetter === state.activeCalendarLetter;
 
     if (isSameWorkout) {
       bottomBarText.textContent = `Remover Treino ${assignedLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
-      if (bottomBarIcon) bottomBarIcon.textContent = "−";
-    } else if (assignedLetter) {
-      bottomBarText.textContent = `Trocar para Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
-      if (bottomBarIcon) bottomBarIcon.textContent = "↻";
+      if (bottomBarIcon) {
+        bottomBarIcon.innerHTML = "<i class='bi bi-trash3'></i>";
+        bottomBarIcon.classList.remove("icon-swap", "icon-add");
+        bottomBarIcon.classList.add("icon-trash");
+      }
+
+      // Verifica se a ficha semanal da mesma letra foi modificada
+      const currentSheetExercises = state.workouts[assignedLetter] || [];
+      const isModified = hasWorkoutChanged(entry.exercises, currentSheetExercises);
+
+      if (btnSyncWorkout) {
+        if (isModified) {
+          btnSyncWorkout.classList.remove("hidden");
+          btnSyncWorkout.style.color = LETTER_COLORS[assignedLetter];
+          btnSyncWorkout.title = `Atualizar Treino ${assignedLetter} de ${day} de ${LOWER_MONTH_NAMES[month]} com a ficha atual`;
+          btnSyncWorkout.onclick = () => {
+            state.calendarMarks[dateKey] = {
+              letter: assignedLetter,
+              exercises: JSON.parse(JSON.stringify(currentSheetExercises))
+            };
+            saveState();
+            renderCalendar();
+          };
+        } else {
+          btnSyncWorkout.classList.add("hidden");
+        }
+      }
     } else {
-      bottomBarText.textContent = `Adic. Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
-      if (bottomBarIcon) bottomBarIcon.textContent = "+";
+      if (btnSyncWorkout) {
+        btnSyncWorkout.classList.add("hidden");
+      }
+
+      if (assignedLetter) {
+        bottomBarText.textContent = `Trocar para Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
+        if (bottomBarIcon) {
+          bottomBarIcon.textContent = "⇅";
+          bottomBarIcon.classList.remove("icon-trash", "icon-add");
+          bottomBarIcon.classList.add("icon-swap");
+        }
+      } else {
+        bottomBarText.textContent = `Adic. Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
+        if (bottomBarIcon) {
+          bottomBarIcon.textContent = "✚";
+          bottomBarIcon.classList.remove("icon-trash", "icon-swap");
+          bottomBarIcon.classList.add("icon-add");
+        }
+      }
     }
+
 
     btnQuickToggle.onclick = () => {
       const currentEntry = getCalendarEntry(dateKey);
@@ -640,11 +719,8 @@ function updateAgendaPanel(year, month, day) {
       renderCalendar();
     };
   }
+
 }
-
-
-
-
 
 // Eventos dos controles
 muscleSelect.addEventListener("change", (e) => {
@@ -656,8 +732,10 @@ muscleSelect.addEventListener("change", (e) => {
 targetWorkoutSelect.addEventListener("change", (e) => {
   state.targetWorkout = e.target.value;
   saveState();
+  renderExercises();
   renderWorkouts();
 });
+
 
 document.getElementById("btn-suggest").addEventListener("click", () => {
   state.workouts = {
@@ -703,6 +781,7 @@ document.getElementById("btn-suggest").addEventListener("click", () => {
     ]
   };
   saveState();
+  renderExercises();
   renderWorkouts();
   renderCalendar();
 });
@@ -754,6 +833,7 @@ document.getElementById("btn-clear-workouts").addEventListener("click", () => {
     () => {
       state.workouts = { A: [], B: [], C: [], D: [], E: [] };
       saveState();
+      renderExercises();
       renderWorkouts();
       renderCalendar();
     }

@@ -31,6 +31,20 @@ body {
   justify-content: center;
 }
 
+ol,
+ul {
+  padding-left: 0rem;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-bottom: 0px;
+}
+
 .container {
   width: 100%;
   max-width: 720px;
@@ -109,8 +123,26 @@ select:focus {
   border-color: #4b5258;
 }
 
+/* Card de exercício já adicionado ao treino selecionado */
+.exercise-card.disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background-color: #1c1f21;
+  border-color: #262a2d;
+}
+
+.exercise-card.disabled:hover {
+  background-color: #1c1f21;
+  border-color: #262a2d;
+}
+
+.exercise-card.disabled .adicionado {
+  color: #41ff76;
+}
+
 .exercise-card-top {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
   align-items: center;
   gap: 6px;
@@ -128,6 +160,43 @@ select:focus {
   line-height: 1;
   flex-shrink: 0;
 }
+
+/* Coluna à direita dentro do card de exercício (+ em cima, ícone de imagem embaixo) */
+.exercise-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.card-img-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.card-img-btn:hover {
+  color: var(--color-A);
+  background-color: #1c1f21;
+  border-color: var(--border-subtle);
+}
+
+/* Garante que o ícone de imagem continue visível e clicável mesmo com o card desabilitado */
+.exercise-card.disabled .card-img-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 1;
+}
+
 
 /* Cabeçalhos de seção e badges */
 .section-header,
@@ -523,7 +592,7 @@ button {
 
 .dot {
   width: 10px;
-  height:10px;
+  height: 10px;
   border-radius: 50%;
 }
 
@@ -714,7 +783,6 @@ button {
 .cal-bottom-action-bar {
   width: 100%;
   background-color: #090a0b;
-  hover: #2d3034;
   border: none;
   border-radius: 999px;
   padding: 13px 20px;
@@ -732,11 +800,63 @@ button {
   color: #ffffff;
 }
 
-.cal-bottom-action-bar .plus-sign {
-  font-size: 1.3rem;
-  font-weight: 300;
-  color: #b0b3b8;
+#bottom-bar-icon {
+  font-size: 1.1rem;
 }
+
+.icon-swap {
+  color: yellow;
+}
+
+.icon-trash {
+  color: red;
+}
+
+.icon-add {
+  color: greenyellow;
+}
+
+/* Container flex para o botão de remover e o botão de atualizar lado a lado */
+.cal-bottom-actions-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+
+/* Botão de atualizar ficha do dia no calendário */
+#btn-sync-day-workout {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #090a0b;
+  border: 1px solid #32373b;
+  color: var(--color-A);
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s, border-color 0.15s, transform 0.2s;
+}
+
+#btn-sync-day-workout:hover {
+  background-color: #16191c;
+  border-color: var(--color-A);
+  color: #ffffff;
+}
+
+#btn-sync-day-workout:active {
+  transform: rotate(180deg);
+}
+
+#btn-sync-day-workout.hidden {
+  display: none;
+}
+
 
 /* Navegação de mês (< DEZ. >) */
 .cal-month-nav {
@@ -748,18 +868,13 @@ button {
 }
 
 .cal-nav-arrow {
-  background: transparent;
+  background: #1a1c1e;
   border: 1px solid #26292c;
   color: #e8eaed;
-  width: 28px;
-  height: 28px;
+  width: 34px;
   border-radius: 8px;
-  padding: 0;
+  padding: 0px 0px 4px 0px;
   font-size: 1.2rem;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   transition: background 0.15s, border-color 0.15s;
 }
 
@@ -990,6 +1105,3 @@ button {
   background-color: #f6a29b;
   border-color: #f6a29b;
 }
-
-
-/*FIM*/
