@@ -397,8 +397,8 @@ const SHORT_MONTH_NAMES = [
 ];
 
 const LOWER_MONTH_NAMES = [
-  "jan.", "fev.", "mar.", "abr.", "mai.", "jun.",
-  "jul.", "ago.", "set.", "out.", "nov.", "dez."
+  "Jan.", "Fev.", "Mar.", "Abr.", "Mai.", "Jun.",
+  "Jul.", "Ago.", "Set.", "Out.", "Nov.", "Dez."
 ];
 
 const SHORT_WEEKDAYS = ["DOM.", "SEG.", "TER.", "QUA.", "QUI.", "SEX.", "SÁB."];
@@ -722,7 +722,7 @@ targetWorkoutSelect.addEventListener("change", (e) => {
   renderWorkouts();
 });
 
-
+//SUGERIR TREINOS
 document.getElementById("btn-suggest").addEventListener("click", () => {
   state.workouts = {
     A: [

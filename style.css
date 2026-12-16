@@ -26,14 +26,15 @@
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
-  padding: 20px 14px;
+  padding: 20px 5px;
   display: flex;
   justify-content: center;
 }
 
 ol,
 ul {
-  padding-left: 0rem;
+  padding: 0px;
+  margin: 0px;
 }
 
 h1,
@@ -57,7 +58,7 @@ h6 {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  padding: 18px;
+  padding: 15px 8px;
 }
 
 .muscle-title {
@@ -233,7 +234,8 @@ select:focus {
 .calendar-controls-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  width: 100%;
 }
 
 button {
@@ -267,9 +269,10 @@ button {
 /* Ficha Semanal (A - E) */
 .workouts-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
+
 
 .workout-box {
   background-color: #1c1f21;
@@ -404,9 +407,9 @@ button {
 }
 
 .workout-item-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  /* display: grid; SERIES E REPETIÇOES
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px; */
 }
 
 .input-field-group {
@@ -416,20 +419,22 @@ button {
   background-color: #1c1f21;
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  padding: 4px 8px;
+  padding: 4px 6px;
+  min-width: 0;
 }
 
 .input-field-group label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-secondary);
 }
 
 .input-field-group input {
-  width: 44px;
+  width: 34px;
+  min-width: 0;
   background: transparent;
   border: none;
   color: var(--text-primary);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   text-align: right;
   outline: none;
@@ -452,14 +457,6 @@ button {
 }
 
 /* Calendário */
-.calendar-samsung-theme {
-  background-color: #212426;
-  border: 1px solid #1f2224;
-  border-radius: 22px;
-  padding: 20px 16px;
-}
-
-/* Cabeçalho superior (☰ | MÊS. | [Dia]) */
 .cal-app-header {
   display: flex;
   justify-content: space-between;
@@ -785,7 +782,7 @@ button {
   background-color: #090a0b;
   border: none;
   border-radius: 999px;
-  padding: 13px 20px;
+  padding: 12px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -921,14 +918,9 @@ button {
   white-space: nowrap;
 }
 
-
 @media (max-width: 600px) {
   .section-header {
     justify-content: center;
-  }
-
-  .header-actions {
-    gap: 88px;
   }
 
   .cal-letter-selector-bar {
@@ -939,14 +931,20 @@ button {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .workouts-grid {
-    grid-template-columns: 1fr;
+  .workout-box {
+    padding: 10px;
+  }
+
+  .workout-item-name {
+    font-size: 0.78rem;
+    word-break: break-word;
   }
 
   .day-cell {
     min-height: 52px;
   }
 }
+
 
 /* Botão Ver imagem nos cards de treino */
 .img-zoom {
