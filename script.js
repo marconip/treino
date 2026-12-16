@@ -194,8 +194,6 @@ function hasWorkoutChanged(savedExercises, currentExercises) {
   return JSON.stringify(normalize(savedExercises)) !== JSON.stringify(normalize(currentExercises));
 }
 
-
-
 // Elementos DOM
 const muscleSelect = document.getElementById("muscle-select");
 const targetWorkoutSelect = document.getElementById("target-workout-select");
@@ -210,7 +208,6 @@ const calendarDaysGrid = document.getElementById("calendar-days-grid");
 const calendarMonthTitle = document.getElementById("calendar-month-title");
 const calendarDaysCount = document.getElementById("calendar-days-count");
 
-// 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados no treino destino
 // 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados no treino destino
 function renderExercises() {
   const list = EXERCISES_DB[state.selectedMuscle] || [];
@@ -329,25 +326,16 @@ function renderWorkouts() {
             <div class="workout-item-inputs">
               <div class="input-field-group">
                 <label>Séries</label>
-                <input 
-                  type="text" 
-                  inputmode="numeric"
-                  placeholder="Ex: 4" 
-                  value="${item.series || ""}" 
-                  oninput="updateExerciseField('${letter}', ${idx}, 'series', this.value)"
-                  />
-                  </div>
-                  <div class="input-field-group">
-                  <label>Repetições</label>
-                  <input 
-                  type="text" 
-                  placeholder="Ex: 12" 
-                  value="${item.reps || ""}" 
-                  oninput="updateExerciseField('${letter}', ${idx}, 'reps', this.value)"
-                  />
-                  </div>
-                  </div>
-                  <button type="button" class="img-zoom" title="Ver imagem" onclick="openExerciseImage('${item.name}', event)">Ver imagem</button>
+                <input type="text" inputmode="numeric" placeholder="Ex: 4" value="${item.series || ""}" 
+                  oninput="updateExerciseField('${letter}', ${idx}, 'series', this.value)" />
+                </div>
+                <div class="input-field-group">
+                <label>Reps</label>
+                <input type="text" inputmode="numeric" placeholder="Ex: 12" value="${item.reps || ""}" 
+                  oninput="updateExerciseField('${letter}', ${idx}, 'reps', this.value)" />
+                </div>
+              </div>
+              <button type="button" class="img-zoom" title="Ver imagem" onclick="openExerciseImage('${item.name}', event)">Ver imagem</button>
           </li>
         `
         )
@@ -365,7 +353,6 @@ function renderWorkouts() {
       </div>
       ${bodyHTML}
     `;
-
 
     workoutsGrid.appendChild(box);
   });
@@ -703,7 +690,6 @@ function updateAgendaPanel(year, month, day) {
         }
       }
     }
-
 
     btnQuickToggle.onclick = () => {
       const currentEntry = getCalendarEntry(dateKey);
