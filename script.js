@@ -10,7 +10,7 @@ const EXERCISES_DB = {
     "Peito: Crossover baixo p/ cima",
     "Peito: Pullover",
     "Peito: Voador"
-  ],
+  ], 
   Costas: [
     "Costas: Puxada frontal aberta",
     "Costas: Remada baixa triângulo",
@@ -839,39 +839,254 @@ document.getElementById("btn-clear-calendar").addEventListener("click", () => {
   );
 });
 
-// Botão "Baixar treino" (exporta a ficha semanal A-E em .txt)
+
+// Função auxiliar que carrega o jsPDF automaticamente se não estiver carregado
+function loadJsPdfLibrary() {
+  return new Promise((resolve, reject) => {
+    if (window.jspdf && window.jspdf.jsPDF) {
+      resolve(window.jspdf.jsPDF);
+      return;
+    }
+
+    const cdnUrls = [
+      "https://cloudflare.com",
+      "https://jsdelivr.net"
+    ];
+
+    let index = 0;
+
+    function tryNext() {
+      if (index >= cdnUrls.length) {
+        reject(new Error("Não foi possível carregar o jsPDF."));
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = cdnUrls[index];
+      script.onload = () => {
+        if (window.jspdf && window.jspdf.jsPDF) {
+          resolve(window.jspdf.jsPDF);
+        } else {
+          index++;
+          tryNext();
+        }
+      };
+      script.onerror = () => {
+        index++;
+        tryNext();
+      };
+      document.head.appendChild(script);
+    }
+
+    tryNext();
+  });
+}
+
+// Botão "Baixar treino" (exporta a ficha semanal A-E e o resumo do mês em PDF Preto e Branco)
 const btnDownloadWorkout = document.getElementById("btn-download-workout");
 if (btnDownloadWorkout) {
-  btnDownloadWorkout.addEventListener("click", () => {
-    let content = "FICHA DE TREINO SEMANAL\n";
-    content += "====================================\n\n";
+  btnDownloadWorkout.addEventListener("click", async () => {
+    const originalHTML = btnDownloadWorkout.innerHTML;
+    btnDownloadWorkout.disabled = true;
+    btnDownloadWorkout.innerHTML = `<i class="bi bi-hourglass-split"></i> Gerando PDF...`;
 
-    LETTERS.forEach((letter) => {
-      const list = state.workouts[letter] || [];
-      content += `TREINO ${letter}\n`;
-      content += "------------------------------------\n";
+    try {
+      const jsPDF = await loadJsPdfLibrary();
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
-      if (list.length === 0) {
-        content += "Nenhum exercício cadastrado.\n";
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      let y = 20;
+
+      // ==========================================
+      // CABEÇALHO PRINCIPAL (PRETO E BRANCO)
+      // ==========================================
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(0, 0, 0);
+      doc.text("FICHA DE TREINO SEMANAL", margin, y);
+
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(70, 70, 70);
+      const todayStr = new Date().toLocaleDateString("pt-BR");
+      doc.text(`Gerado em ${todayStr}`, margin, y);
+
+      y += 4;
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(0.5);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 10;
+
+      // ==========================================
+      // PARTE 1: FICHA SEMANAL (TREINOS A - E)
+      // ==========================================
+      LETTERS.forEach((letter) => {
+        const list = state.workouts[letter] || [];
+
+        if (y > pageHeight - 30) {
+          doc.addPage();
+          y = 20;
+        }
+
+        // Faixa de título em preto sólido com texto branco
+        doc.setFillColor(20, 20, 20);
+        doc.roundedRect(margin, y - 5, pageWidth - margin * 2, 8, 1, 1, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(255, 255, 255);
+        doc.text(`TREINO ${letter}`, margin + 3, y + 0.5);
+
+        y += 8;
+
+        if (list.length === 0) {
+          doc.setFont("helvetica", "italic");
+          doc.setFontSize(10);
+          doc.setTextColor(90, 90, 90);
+          doc.text("Nenhum exercício cadastrado.", margin + 2, y);
+          y += 9;
+        } else {
+          list.forEach((ex, index) => {
+            if (y > pageHeight - 16) {
+              doc.addPage();
+              y = 20;
+            }
+
+            const series = ex.series ? `${ex.series} séries` : "Séries não definidas";
+            const reps = ex.reps ? `${ex.reps} reps` : "Reps não definidas";
+            const metaText = `${series} x ${reps}`;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10.5);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`${index + 1}. ${ex.name}`, margin + 2, y);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.setTextColor(50, 50, 50);
+            doc.text(metaText, pageWidth - margin - 2, y, { align: "right" });
+
+            doc.setDrawColor(215, 215, 215);
+            doc.setLineWidth(0.2);
+            doc.line(margin + 2, y + 1.8, pageWidth - margin - 2, y + 1.8);
+
+            y += 7;
+          });
+          y += 4;
+        }
+      });
+
+      // ==========================================
+      // PARTE 2: RESUMO DO CALENDÁRIO DO MÊS
+      // ==========================================
+      const monthPrefix = `${viewYear}-${viewMonth}-`;
+      const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+      const completedDays = [];
+
+      Object.keys(state.calendarMarks).forEach((key) => {
+        if (key.startsWith(monthPrefix)) {
+          const entry = getCalendarEntry(key);
+          const dayNum = parseInt(key.split("-")[2], 10);
+          if (entry && counts[entry.letter] !== undefined && !isNaN(dayNum)) {
+            counts[entry.letter]++;
+            completedDays.push({
+              day: dayNum,
+              letter: entry.letter,
+              exercisesCount: Array.isArray(entry.exercises) ? entry.exercises.length : 0
+            });
+          }
+        }
+      });
+
+      // Ordena os dias treinados em ordem cronológica (1 a 31)
+      completedDays.sort((a, b) => a.day - b.day);
+
+      if (y > pageHeight - 48) {
+        doc.addPage();
+        y = 20;
       } else {
-        list.forEach((ex, index) => {
-          const series = ex.series ? `${ex.series} séries` : "Séries não definidas";
-          const reps = ex.reps ? `${ex.reps} reps` : "Reps não definidas";
-          content += `${index + 1}. ${ex.name} — ${series} x ${reps}\n`;
+        y += 4;
+      }
+
+      // Cabeçalho da seção de Resumo do Mês
+      const monthLabel = `${MONTH_NAMES[viewMonth].toUpperCase()} DE ${viewYear}`;
+      doc.setFillColor(20, 20, 20);
+      doc.roundedRect(margin, y - 5, pageWidth - margin * 2, 8.5, 1, 1, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`RESUMO DO CALENDÁRIO — ${monthLabel}`, margin + 3, y + 0.5);
+
+      y += 9;
+
+      // Linha de totais gerais e por letra (A, B, C, D, E)
+      const breakdownStr = LETTERS.map((l) => `Treino ${l}: ${counts[l]}`).join("   |   ");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(0, 0, 0);
+      doc.text(`Total de treinos concluídos no mês: ${completedDays.length}`, margin + 2, y);
+
+      y += 5.5;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(50, 50, 50);
+      doc.text(breakdownStr, margin + 2, y);
+
+      y += 7;
+
+      // Lista dos dias treinados no mês exibido no calendário
+      if (completedDays.length === 0) {
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(10);
+        doc.setTextColor(90, 90, 90);
+        doc.text("Nenhum treino registrado neste mês.", margin + 2, y);
+      } else {
+        completedDays.forEach((item) => {
+          if (y > pageHeight - 16) {
+            doc.addPage();
+            y = 20;
+          }
+
+          const dateObj = new Date(viewYear, viewMonth, item.day);
+          const weekdayStr = SHORT_WEEKDAYS[dateObj.getDay()];
+          const dayFormatted = String(item.day).padStart(2, "0");
+          const monthFormatted = String(viewMonth + 1).padStart(2, "0");
+          const exCountText =
+            item.exercisesCount > 0
+              ? `(${item.exercisesCount} exercício${item.exercisesCount > 1 ? "s" : ""})`
+              : "(Treino vazio)";
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+          doc.setTextColor(0, 0, 0);
+          doc.text(`Dia ${dayFormatted}/${monthFormatted} (${weekdayStr})`, margin + 2, y);
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10);
+          doc.setTextColor(30, 30, 30);
+          doc.text(`Treino ${item.letter} ${exCountText}`, pageWidth - margin - 2, y, {
+            align: "right"
+          });
+
+          doc.setDrawColor(215, 215, 215);
+          doc.setLineWidth(0.2);
+          doc.line(margin + 2, y + 1.8, pageWidth - margin - 2, y + 1.8);
+
+          y += 6.8;
         });
       }
-      content += "\n";
-    });
 
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "ficha-de-treino.txt";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+      doc.save("ficha-de-treino.pdf");
+    } catch (error) {
+      alert("Não foi possível gerar o PDF automaticamente. Tente recarregar a página.");
+    } finally {
+      btnDownloadWorkout.disabled = false;
+      btnDownloadWorkout.innerHTML = originalHTML;
+    }
   });
 }
 
@@ -881,3 +1096,5 @@ muscleSelect.value = state.selectedMuscle;
 renderExercises();
 renderWorkouts();
 renderCalendar();
+
+//FINAL

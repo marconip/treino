@@ -14,7 +14,7 @@
   --color-C: rgb(253, 214, 99);
   --color-D: rgb(255, 121, 109);
   --color-E: rgb(197, 131, 255);
-}
+} 
 
 * {
   box-sizing: border-box;
@@ -1144,4 +1144,4 @@ button {
 
 .btn-download:active {
   transform: scale(0.99);
-}
+} 
