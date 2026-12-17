@@ -839,6 +839,43 @@ document.getElementById("btn-clear-calendar").addEventListener("click", () => {
   );
 });
 
+// Botão "Baixar treino" (exporta a ficha semanal A-E em .txt)
+const btnDownloadWorkout = document.getElementById("btn-download-workout");
+if (btnDownloadWorkout) {
+  btnDownloadWorkout.addEventListener("click", () => {
+    let content = "FICHA DE TREINO SEMANAL\n";
+    content += "====================================\n\n";
+
+    LETTERS.forEach((letter) => {
+      const list = state.workouts[letter] || [];
+      content += `TREINO ${letter}\n`;
+      content += "------------------------------------\n";
+
+      if (list.length === 0) {
+        content += "Nenhum exercício cadastrado.\n";
+      } else {
+        list.forEach((ex, index) => {
+          const series = ex.series ? `${ex.series} séries` : "Séries não definidas";
+          const reps = ex.reps ? `${ex.reps} reps` : "Reps não definidas";
+          content += `${index + 1}. ${ex.name} — ${series} x ${reps}\n`;
+        });
+      }
+      content += "\n";
+    });
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ficha-de-treino.txt";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  });
+}
+
+
 // Inicialização
 muscleSelect.value = state.selectedMuscle;
 renderExercises();
