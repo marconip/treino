@@ -45,6 +45,7 @@ const EXERCISES_DB = {
     "Bíceps: Rosca na polia",
     "Bíceps: Rosca na polia (corda)",
     "Bíceps: Rosca direta (barra)",
+    "Bíceps: Rosca direta banco inclinado",
     "Bíceps: Rosca Scott (barra)",
     "Bíceps: Rosca Scott unilateral",
     "Bíceps: Rosca concentrada (halter)",
@@ -113,6 +114,7 @@ const EXERCISE_IMAGES = {
   "Bíceps: Rosca na polia": "",
   "Bíceps: Rosca na polia (corda)": "",
   "Bíceps: Rosca direta (barra)": "",
+  "Bíceps: Rosca direta banco inclinado": "",
   "Bíceps: Rosca Scott (barra)": "",
   "Bíceps: Rosca Scott unilateral": "",
   "Bíceps: Rosca concentrada (halter)": "",
@@ -131,7 +133,6 @@ const EXERCISE_IMAGES = {
   "Tríceps: Tríceps francês (alter)": "",
   "Tríceps: Tríceps francês Unilateral (halter)": "",
 };
-
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 const LETTER_COLORS = {
@@ -155,8 +156,14 @@ let state = JSON.parse(localStorage.getItem("treinoAppState")) || {
   targetWorkout: "A",
   workouts: { A: [], B: [], C: [], D: [], E: [] },
   activeCalendarLetter: "A",
-  calendarMarks: {}
+  calendarMarks: {},
+  isSuggestedActive: false
 };
+
+if (typeof state.isSuggestedActive !== "boolean") {
+  state.isSuggestedActive = false;
+}
+
 
 function saveState() {
   localStorage.setItem("treinoAppState", JSON.stringify(state));
@@ -209,38 +216,61 @@ const calendarMonthTitle = document.getElementById("calendar-month-title");
 const calendarDaysCount = document.getElementById("calendar-days-count");
 
 // 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados no treino destino
+// Retorna o conjunto de exercícios sugeridos que ainda estão na ficha semanal
+function getActiveSuggestedExercisesSet() {
+  const set = new Set();
+  if (!state.isSuggestedActive) return set;
+
+  LETTERS.forEach((letter) => {
+    (state.workouts[letter] || []).forEach((item) => {
+      if (item.isSuggested) {
+        set.add(item.name);
+      }
+    });
+  });
+
+  return set;
+}
+
+// 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados ou sugeridos
 function renderExercises() {
   const list = EXERCISES_DB[state.selectedMuscle] || [];
   const currentWorkoutList = state.workouts[state.targetWorkout] || [];
+  const suggestedSet = getActiveSuggestedExercisesSet();
   exerciseGrid.innerHTML = "";
 
   list.forEach((exerciseName) => {
     const displayName = exerciseName.replace(`${state.selectedMuscle}: `, "");
-    const alreadyAdded = currentWorkoutList.some((item) => item.name === exerciseName);
+    const inTargetWorkout = currentWorkoutList.some((item) => item.name === exerciseName);
+    const inSuggestedMatch = suggestedSet.has(exerciseName);
+    const isInactive = inTargetWorkout || inSuggestedMatch;
 
     const card = document.createElement("div");
-    card.className = `exercise-card ${alreadyAdded ? "disabled" : ""}`;
-    card.title = alreadyAdded
+    card.className = `exercise-card ${isInactive ? "disabled" : ""}`;
+    card.title = inTargetWorkout
       ? `Já adicionado ao Treino ${state.targetWorkout}`
-      : `Adicionar ao Treino ${state.targetWorkout}`;
+      : inSuggestedMatch
+        ? "Exercício já incluído nos treinos sugeridos"
+        : `Adicionar ao Treino ${state.targetWorkout}`;
 
     card.innerHTML = `
       <div class="exercise-card-top">
         <div class="exercise-name">${displayName}</div>
         <div class="exercise-card-actions">
-          <span class="add-icon adicionado">${alreadyAdded ? "<i class='bi bi-check-square-fill'></i>" : "<i class='bi bi-plus-square'></i>"}</span>
+          <span class="add-icon adicionado">${isInactive ? "<i class='bi bi-check-square-fill'></i>" : "<i class='bi bi-plus-square'></i>"}</span>
           <a href="javascript:void(0)" class="add-icon" title="Ver imagem do exercício" onclick="openExerciseImage('${exerciseName}', event)"><i class='bi bi-image'></i></a>
         </div>
       </div>
     `;
 
-    if (!alreadyAdded) {
+    if (!isInactive) {
       card.addEventListener("click", () => addExerciseToWorkout(exerciseName));
     }
 
     exerciseGrid.appendChild(card);
   });
 }
+
 
 function getTotalExercisesCount() {
   return LETTERS.reduce((sum, l) => sum + state.workouts[l].length, 0);
@@ -279,11 +309,17 @@ function updateExerciseField(letter, index, field, value) {
 function removeExerciseFromWorkout(letter, index, event) {
   if (event) event.stopPropagation();
   state.workouts[letter].splice(index, 1);
+
+  if (getTotalExercisesCount() === 0) {
+    state.isSuggestedActive = false;
+  }
+
   saveState();
   renderExercises();
   renderWorkouts();
   renderCalendar();
 }
+
 
 // 2. Renderiza cards da Ficha Semanal (A - E) com campos de Séries e Repetições
 function renderWorkouts() {
@@ -724,46 +760,47 @@ targetWorkoutSelect.addEventListener("change", (e) => {
 
 //SUGERIR TREINOS
 document.getElementById("btn-suggest").addEventListener("click", () => {
+  state.isSuggestedActive = true;
   state.workouts = {
     A: [
-      { name: EXERCISES_DB.Peito[0], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10" }
+      { name: EXERCISES_DB.Peito[0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10", isSuggested: true }
     ],
     B: [
-      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10" }
+      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10", isSuggested: true }//MAQUINA mudar
     ],
     C: [
-      { name: EXERCISES_DB.Pernas[1], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Pernas[4], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Pernas[5], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Pernas[6], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Pernas[7], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Pernas[8], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Pernas[1], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Pernas[4], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Pernas[5], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Pernas[6], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Pernas[7], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Pernas[8], series: "3", reps: "10", isSuggested: true },
 
-      { name: EXERCISES_DB.Ombros[0], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Ombros[1], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Ombros[2], series: "3", reps: "10" }
+      { name: EXERCISES_DB.Ombros[0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Ombros[1], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Ombros[2], series: "3", reps: "10", isSuggested: true }
     ],
     D: [
-      { name: EXERCISES_DB["Bíceps"][3], series: "3", reps: "10" },
-      { name: EXERCISES_DB["Bíceps"][5], series: "3", reps: "10" },
-      { name: EXERCISES_DB["Bíceps"][6], series: "3", reps: "10" },
+      { name: EXERCISES_DB["Bíceps"][3], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB["Bíceps"][5], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB["Bíceps"][8], series: "3", reps: "10", isSuggested: true },
 
-      { name: EXERCISES_DB["Tríceps"][1], series: "3", reps: "10" },
-      { name: EXERCISES_DB["Tríceps"][6], series: "3", reps: "10" },
-      { name: EXERCISES_DB["Tríceps"][8], series: "3", reps: "10" }
+      { name: EXERCISES_DB["Tríceps"][0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB["Tríceps"][4], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB["Tríceps"][5], series: "3", reps: "10", isSuggested: true }
     ],
     E: [
-      { name: EXERCISES_DB.Peito[0], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10" },
+      { name: EXERCISES_DB.Peito[0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10", isSuggested: true },//
+      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10", isSuggested: true },
 
-      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10" },
-      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10" }
+      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10", isSuggested: true }
     ]
   };
   saveState();
@@ -817,6 +854,7 @@ document.getElementById("btn-clear-workouts").addEventListener("click", () => {
     "Limpar toda a ficha semanal?",
     "Tem certeza que deseja apagar todos os exercícios, séries e repetições dos treinos A, B, C, D e E? Essa ação não pode ser desfeita.",
     () => {
+      state.isSuggestedActive = false;
       state.workouts = { A: [], B: [], C: [], D: [], E: [] };
       saveState();
       renderExercises();
@@ -825,6 +863,7 @@ document.getElementById("btn-clear-workouts").addEventListener("click", () => {
     }
   );
 });
+
 
 // Botão "Limpar Tudo" do Calendário
 document.getElementById("btn-clear-calendar").addEventListener("click", () => {
@@ -1103,4 +1142,4 @@ renderExercises();
 renderWorkouts();
 renderCalendar();
 
-//FINAL
+//FINAL22222222 
