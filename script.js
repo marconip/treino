@@ -1090,6 +1090,12 @@ if (btnDownloadWorkout) {
   });
 }
 
+// Atualiza automaticamente o ano no footer
+const anoAutoEl = document.querySelector(".ano-auto");
+if (anoAutoEl) {
+  anoAutoEl.textContent = new Date().getFullYear();
+}
+
 
 // Inicialização
 muscleSelect.value = state.selectedMuscle;
