@@ -203,6 +203,25 @@
     </div>
   </div>
 
+  <!-- MODAL INFORMATIVA: TREINOS SUGERIDOS ATUALIZADOS -->
+  <div id="info-modal" class="image-modal hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="image-modal-backdrop" onclick="closeInfoModal()"></div>
+    <div class="image-modal-content confirm-modal-box">
+      <div class="confirm-modal-header">
+        <span class="confirm-warning-icon"><i class="bi bi-check-circle-fill" style="color: var(--color-B);"></i></span>
+        <h3 id="info-modal-title">Treinos Sugeridos Atualizados</h3>
+      </div>
+      <p id="info-modal-message" class="confirm-modal-text">
+        Atualizados conforme a programação padrão, mantendo apenas os exercícios programados, as séries e repetições.
+      </p>
+      <div class="confirm-modal-actions">
+        <button type="button" id="btn-close-info" class="btn-primary-confirm"
+          onclick="closeInfoModal()">Entendi</button>
+
+      </div>
+    </div>
+  </div>
+
   <!-- Biblioteca jsPDF para gerar o arquivo PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="script.js"></script>

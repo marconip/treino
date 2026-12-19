@@ -310,29 +310,34 @@ button {
   transition: border-color 0.15s;
 }
 
+.workout-box.active {
+  border-width: 2px;
+  box-shadow: 0 0 3px 3px rgba(225, 225, 225, 0.25);
+}
+
+.workout-box[data-letter="A"],
 .workout-box.active[data-letter="A"] {
   border-color: var(--color-A);
-  box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.25);
 }
 
+.workout-box[data-letter="B"],
 .workout-box.active[data-letter="B"] {
   border-color: var(--color-B);
-  box-shadow: 0 0 0 1px rgba(129, 201, 149, 0.25);
 }
 
+.workout-box[data-letter="C"],
 .workout-box.active[data-letter="C"] {
   border-color: var(--color-C);
-  box-shadow: 0 0 0 1px rgba(253, 214, 99, 0.25);
 }
 
+.workout-box[data-letter="D"],
 .workout-box.active[data-letter="D"] {
   border-color: var(--color-D);
-  box-shadow: 0 0 0 1px rgba(242, 139, 130, 0.25);
 }
 
+.workout-box[data-letter="E"],
 .workout-box.active[data-letter="E"] {
   border-color: var(--color-E);
-  box-shadow: 0 0 0 1px rgba(197, 138, 249, 0.25);
 }
 
 .workout-box-header {
@@ -361,6 +366,26 @@ button {
   font-weight: 700;
   background-color: var(--bg-item);
   color: #111;
+}
+
+.workout-box.active[data-letter="A"] span+span {
+  color: var(--color-A);
+}
+
+.workout-box.active[data-letter="B"] span+span {
+  color: var(--color-B);
+}
+
+.workout-box.active[data-letter="C"] span+span {
+  color: var(--color-C);
+}
+
+.workout-box.active[data-letter="D"] span+span {
+  color: var(--color-D);
+}
+
+.workout-box.active[data-letter="E"] span+span {
+  color: var(--color-E);
 }
 
 .letter-pill[data-letter="A"] {
@@ -441,10 +466,10 @@ button {
   align-items: center;
   justify-content: space-between;
   background-color: #1c1f21;
-  border: 1px solid var(--border-subtle);
   border-radius: 6px;
   padding: 4px 6px;
   min-width: 0;
+  margin-top: 2px;
 }
 
 .input-field-group label {
@@ -453,7 +478,7 @@ button {
 }
 
 .input-field-group input {
-  width: 34px;
+  width: 50px;
   min-width: 0;
   background: transparent;
   border: none;
@@ -822,7 +847,7 @@ button {
 }
 
 #bottom-bar-icon {
-  font-size: 1.1rem;
+  font-size: 1.3rem;
 }
 
 .icon-swap {
@@ -830,11 +855,11 @@ button {
 }
 
 .icon-trash {
-  color: red;
+  color: #dc3545;
 }
 
 .icon-add {
-  color: greenyellow;
+  color: #198754;
 }
 
 /* Container flex para o botão de remover e o botão de atualizar lado a lado */
@@ -848,15 +873,14 @@ button {
 
 /* Botão de atualizar ficha do dia no calendário */
 #btn-sync-day-workout {
-  width: 46px;
-  height: 46px;
+  width: 55px;
+  height: 55px;
   flex-shrink: 0;
   border-radius: 50%;
   background-color: #090a0b;
   border: 1px solid #32373b;
   color: var(--color-A);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -974,7 +998,6 @@ button {
 .img-zoom {
   background-color: #1c1f21;
   border: 1px solid var(--border-subtle);
-  color: var(--color-A);
   font-size: 0.76rem;
   font-weight: 500;
   padding: 5px 8px;
@@ -985,8 +1008,27 @@ button {
 }
 
 .img-zoom:hover {
-  background-color: #262b2f;
-  border-color: var(--color-A);
+  background-color: var(--bg-page)
+}
+
+.workout-box[data-letter="A"] .img-zoom {
+  color: var(--color-A);
+}
+
+.workout-box[data-letter="B"] .img-zoom {
+  color: var(--color-B);
+}
+
+.workout-box[data-letter="C"] .img-zoom {
+  color: var(--color-C);
+}
+
+.workout-box[data-letter="D"] .img-zoom {
+  color: var(--color-D);
+}
+
+.workout-box[data-letter="E"] .img-zoom {
+  color: var(--color-E);
 }
 
 /* Modal de imagem do exercício */
@@ -1128,6 +1170,18 @@ button {
   border-color: #f6a29b;
 }
 
+.btn-primary-confirm {
+  background-color: var(--color-B);
+  color: #181a1b;
+  border: 1px solid var(--color-B);
+  font-weight: 600;
+}
+
+.btn-primary-confirm:hover {
+  opacity: 0.9;
+}
+
+
 /* Seção final: Baixar treino */
 .export-section {
   display: flex;
@@ -1161,8 +1215,8 @@ button {
 
 footer {
   font-size: 0.9rem;
-    text-align: center;
-    margin: 20px 0px;
+  text-align: center;
+  margin: 20px 0px;
 }
 
 footer a {

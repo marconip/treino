@@ -1,8 +1,8 @@
 const EXERCISES_DB = {
   Peito: [
     "Peito: Supino reto (barra)",
-    "Peito: Supino inclinado (barra)",
     "Peito: Supino reto (halteres)",
+    "Peito: Supino inclinado (barra)",
     "Peito: Supino inclinado (halteres)",
     "Peito: Crucifixo reto (halteres)",
     "Peito: Crucifixo inclinado (halteres)",
@@ -13,11 +13,13 @@ const EXERCISES_DB = {
   ], 
   Costas: [
     "Costas: Puxada frontal aberta",
-    "Costas: Remada baixa triângulo",
     "Costas: Serrote (halter)",
     "Costas: Pulldown na polia",
-    "Costas: Remada articulada",
-    "Costas: Barra fixa"
+    "Costas: Remada baixa triângulo",
+    "Costas: Remada articulada unilateral",
+    "Costas: Remada máquina",
+    "Costas: Barra fixa",
+    "Costas: Lombar"
   ],
   Pernas: [
     "Pernas: Agachamento livre",
@@ -61,7 +63,7 @@ const EXERCISES_DB = {
     "Tríceps: Coice unilateral polia",
     "Tríceps: Barra paralelas",
     "Tríceps: Tríceps francês na polia (corda)",
-    "Tríceps: Tríceps francês (alter)",
+    "Tríceps: Tríceps francês (halter)",
     "Tríceps: Tríceps francês Unilateral (halter)"
   ]
 };
@@ -70,8 +72,8 @@ const EXERCISES_DB = {
 const EXERCISE_IMAGES = {
   // Peito
   "Peito: Supino reto (barra)": "./img/supino-reto.gif",
-  "Peito: Supino inclinado (barra)": "",
   "Peito: Supino reto (halteres)": "",
+  "Peito: Supino inclinado (barra)": "",
   "Peito: Supino inclinado (halteres)": "",
   "Peito: Crucifixo reto (halteres)": "",
   "Peito: Crucifixo inclinado (halteres)": "",
@@ -82,11 +84,13 @@ const EXERCISE_IMAGES = {
 
   // Costas
   "Costas: Puxada frontal aberta": "",
-  "Costas: Remada baixa triângulo": "",
   "Costas: Serrote (halter)": "",
   "Costas: Pulldown na polia": "",
-  "Costas: Remada articulada": "",
+  "Costas: Remada baixa triângulo": "",
+  "Costas: Remada articulada unilateral": "",
+  "Costas: Remada máquina": "",
   "Costas: Barra fixa": "",
+  "Costas: Lombar": "",
 
   // Pernas
   "Pernas: Agachamento livre": "",
@@ -130,7 +134,7 @@ const EXERCISE_IMAGES = {
   "Tríceps: Coice unilateral polia": "",
   "Tríceps: Barra paralelas": "",
   "Tríceps: Tríceps francês na polia (corda)": "",
-  "Tríceps: Tríceps francês (alter)": "",
+  "Tríceps: Tríceps francês (halter)": "",
   "Tríceps: Tríceps francês Unilateral (halter)": "",
 };
 
@@ -148,7 +152,7 @@ const MONTH_NAMES = [
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
 ];
 
-const MAX_EXERCISES = 30;
+const MAX_EXERCISES = 40;
 
 // Estado da aplicação (carrega do localStorage se existir)
 let state = JSON.parse(localStorage.getItem("treinoAppState")) || {
@@ -283,7 +287,7 @@ function addExerciseToWorkout(exerciseName) {
   if (alreadyExists) return;
 
   if (getTotalExercisesCount() >= MAX_EXERCISES) {
-    alert("Limite máximo de 30 exercícios na ficha semanal atingido!");
+    alert("Limite máximo de 40 exercícios na ficha semanal atingido!");
     return;
   }
 
@@ -320,13 +324,20 @@ function removeExerciseFromWorkout(letter, index, event) {
   renderCalendar();
 }
 
-
 // 2. Renderiza cards da Ficha Semanal (A - E) com campos de Séries e Repetições
 function renderWorkouts() {
   const total = getTotalExercisesCount();
   totalExercisesBadge.textContent = `${total} / ${MAX_EXERCISES}`;
   targetWorkoutSelect.value = state.targetWorkout;
+
+  const btnSuggest = document.getElementById("btn-suggest");
+  if (btnSuggest) {
+    btnSuggest.textContent = state.isSuggestedActive
+      ? "Atualizar Treinos Sugeridos"
+      : "Sugerir Treinos";
+  }
   workoutsGrid.innerHTML = "";
+
 
   LETTERS.forEach((letter) => {
     const list = state.workouts[letter];
@@ -713,7 +724,7 @@ function updateAgendaPanel(year, month, day) {
       if (assignedLetter) {
         bottomBarText.textContent = `Trocar para Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
         if (bottomBarIcon) {
-          bottomBarIcon.textContent = "⇅";
+          bottomBarIcon.innerHTML = "<i class='bi bi-arrow-repeat'></i>";
           bottomBarIcon.classList.remove("icon-trash", "icon-add");
           bottomBarIcon.classList.add("icon-swap");
         }
@@ -759,18 +770,26 @@ targetWorkoutSelect.addEventListener("change", (e) => {
 });
 
 //SUGERIR TREINOS
-document.getElementById("btn-suggest").addEventListener("click", () => {
-  state.isSuggestedActive = true;
-  state.workouts = {
+// Retorna a programação padrão exata dos treinos sugeridos
+function getDefaultSuggestedWorkouts() {
+  return {
     A: [
       { name: EXERCISES_DB.Peito[0], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10", isSuggested: true }
+      { name: EXERCISES_DB.Peito[3], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10", isSuggested: true },
+
+      { name: EXERCISES_DB.Tríceps[1], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Tríceps[6], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Tríceps[8], series: "3", reps: "10", isSuggested: true }
     ],
     B: [
       { name: EXERCISES_DB.Costas[0], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10", isSuggested: true }//MAQUINA mudar
+      { name: EXERCISES_DB.Costas[3], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[5], series: "3", reps: "10", isSuggested: true },//MAQUINA mudar
+
+      { name: EXERCISES_DB.Bíceps[4], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Bíceps[6], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Bíceps[7], series: "3", reps: "10", isSuggested: true }
     ],
     C: [
       { name: EXERCISES_DB.Pernas[1], series: "3", reps: "10", isSuggested: true },
@@ -785,28 +804,45 @@ document.getElementById("btn-suggest").addEventListener("click", () => {
       { name: EXERCISES_DB.Ombros[2], series: "3", reps: "10", isSuggested: true }
     ],
     D: [
-      { name: EXERCISES_DB["Bíceps"][3], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB["Bíceps"][5], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB["Bíceps"][8], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Bíceps[3], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Bíceps[5], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Bíceps[8], series: "3", reps: "10", isSuggested: true },
 
-      { name: EXERCISES_DB["Tríceps"][0], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB["Tríceps"][4], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB["Tríceps"][5], series: "3", reps: "10", isSuggested: true }
+      { name: EXERCISES_DB.Tríceps[0], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Tríceps[4], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Tríceps[9], series: "3", reps: "10", isSuggested: true },
+
+      { name: EXERCISES_DB.Ombros[7], series: "3", reps: "15", isSuggested: true }
     ],
     E: [
       { name: EXERCISES_DB.Peito[0], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Peito[1], series: "3", reps: "10", isSuggested: true },//
-      { name: EXERCISES_DB.Peito[9], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[3], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[5], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Peito[7], series: "3", reps: "10", isSuggested: true },
 
-      { name: EXERCISES_DB.Costas[0], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Costas[1], series: "3", reps: "10", isSuggested: true },
-      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10", isSuggested: true }
+      { name: EXERCISES_DB.Costas[4], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[6], series: "3", reps: "10", isSuggested: true },
+      { name: EXERCISES_DB.Costas[7], series: "3", reps: "10", isSuggested: true },
+
+      { name: EXERCISES_DB.Ombros[6], series: "3", reps: "15", isSuggested: true }
     ]
   };
+}
+
+// SUGERIR / ATUALIZAR TREINOS SUGERIDOS
+document.getElementById("btn-suggest").addEventListener("click", () => {
+  const wasAlreadySuggested = state.isSuggestedActive;
+
+  state.isSuggestedActive = true;
+  state.workouts = getDefaultSuggestedWorkouts();
   saveState();
   renderExercises();
   renderWorkouts();
   renderCalendar();
+
+  if (wasAlreadySuggested) {
+    openInfoModal();
+  }
 });
 
 
@@ -840,13 +876,25 @@ btnAcceptConfirm.addEventListener("click", () => {
   closeConfirmModal();
 });
 
+function openInfoModal() {
+  const modal = document.getElementById("info-modal");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function closeInfoModal() {
+  const modal = document.getElementById("info-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
 // Fecha qualquer modal aberto ao pressionar a tecla ESC
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeConfirmModal();
     closeImageModal();
+    closeInfoModal();
   }
 });
+
 
 // Botão "Limpar Tudo" da Ficha Semanal
 document.getElementById("btn-clear-workouts").addEventListener("click", () => {
@@ -1142,4 +1190,4 @@ renderExercises();
 renderWorkouts();
 renderCalendar();
 
-//FINAL22222222 
+//FINAL 
