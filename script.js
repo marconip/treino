@@ -10,7 +10,7 @@ const EXERCISES_DB = {
     "Peito: Crossover baixo p/ cima",
     "Peito: Pullover",
     "Peito: Voador"
-  ], 
+  ],
   Costas: [
     "Costas: Puxada frontal aberta",
     "Costas: Serrote (halter)",
@@ -219,43 +219,22 @@ const calendarDaysGrid = document.getElementById("calendar-days-grid");
 const calendarMonthTitle = document.getElementById("calendar-month-title");
 const calendarDaysCount = document.getElementById("calendar-days-count");
 
-// 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados no treino destino
-// Retorna o conjunto de exercícios sugeridos que ainda estão na ficha semanal
-function getActiveSuggestedExercisesSet() {
-  const set = new Set();
-  if (!state.isSuggestedActive) return set;
-
-  LETTERS.forEach((letter) => {
-    (state.workouts[letter] || []).forEach((item) => {
-      if (item.isSuggested) {
-        set.add(item.name);
-      }
-    });
-  });
-
-  return set;
-}
-
-// 1. Renderiza exercícios do grupo muscular e desabilita os já adicionados ou sugeridos
+// 1. Renderiza exercícios do grupo muscular e desabilita apenas os já adicionados no treino destino
 function renderExercises() {
   const list = EXERCISES_DB[state.selectedMuscle] || [];
   const currentWorkoutList = state.workouts[state.targetWorkout] || [];
-  const suggestedSet = getActiveSuggestedExercisesSet();
   exerciseGrid.innerHTML = "";
 
   list.forEach((exerciseName) => {
     const displayName = exerciseName.replace(`${state.selectedMuscle}: `, "");
     const inTargetWorkout = currentWorkoutList.some((item) => item.name === exerciseName);
-    const inSuggestedMatch = suggestedSet.has(exerciseName);
-    const isInactive = inTargetWorkout || inSuggestedMatch;
+    const isInactive = inTargetWorkout;
 
     const card = document.createElement("div");
     card.className = `exercise-card ${isInactive ? "disabled" : ""}`;
     card.title = inTargetWorkout
       ? `Já adicionado ao Treino ${state.targetWorkout}`
-      : inSuggestedMatch
-        ? "Exercício já incluído nos treinos sugeridos"
-        : `Adicionar ao Treino ${state.targetWorkout}`;
+      : `Adicionar ao Treino ${state.targetWorkout}`;
 
     card.innerHTML = `
       <div class="exercise-card-top">
@@ -325,10 +304,38 @@ function removeExerciseFromWorkout(letter, index, event) {
 }
 
 // 2. Renderiza cards da Ficha Semanal (A - E) com campos de Séries e Repetições
+// Seleciona a letra na Ficha Semanal sem perder o foco ao digitar em Séries/Reps
+function selectTargetWorkoutFromInput(letter) {
+  if (state.targetWorkout === letter) return;
+
+  state.targetWorkout = letter;
+  saveState();
+  targetWorkoutSelect.value = letter;
+  renderExercises();
+
+  document.querySelectorAll(".workout-box").forEach((box) => {
+    const isCurrent = box.getAttribute("data-letter") === letter;
+    box.classList.toggle("active", isCurrent);
+
+    const emptyMsg = box.querySelector(".workout-empty-msg");
+    if (emptyMsg) {
+      emptyMsg.textContent = isCurrent
+        ? "Clique em um exercício acima"
+        : "Clique para selecionar";
+    }
+  });
+}
+///////////////////////////////
+// 2. Renderiza cards da Ficha Semanal (A - E) com campos de Séries e Repetições
 function renderWorkouts() {
   const total = getTotalExercisesCount();
-  totalExercisesBadge.textContent = `${total} / ${MAX_EXERCISES}`;
+  const uniqueSheetExercises = new Set(
+    LETTERS.flatMap((letter) => (state.workouts[letter] || []).map((item) => item.name))
+  ).size;
+
+  totalExercisesBadge.textContent = `Exercícios ${total} de ${MAX_EXERCISES} e Diferentes ${uniqueSheetExercises}`;
   targetWorkoutSelect.value = state.targetWorkout;
+
 
   const btnSuggest = document.getElementById("btn-suggest");
   if (btnSuggest) {
@@ -337,7 +344,6 @@ function renderWorkouts() {
       : "Sugerir Treinos";
   }
   workoutsGrid.innerHTML = "";
-
 
   LETTERS.forEach((letter) => {
     const list = state.workouts[letter];
@@ -352,7 +358,6 @@ function renderWorkouts() {
       renderExercises();
       renderWorkouts();
     });
-
 
     let bodyHTML = "";
     if (list.length === 0) {
@@ -371,18 +376,20 @@ function renderWorkouts() {
               <button class="remove-ex-btn" title="Remover" onclick="removeExerciseFromWorkout('${letter}', ${idx}, event)">✕</button>
             </div>
             <div class="workout-item-inputs">
-              <div class="input-field-group">
+              <div class="input-field-group" onclick="selectTargetWorkoutFromInput('${letter}')">
                 <label>Séries</label>
                 <input type="text" inputmode="numeric" placeholder="Ex: 4" value="${item.series || ""}" 
+                  onfocus="selectTargetWorkoutFromInput('${letter}')"
                   oninput="updateExerciseField('${letter}', ${idx}, 'series', this.value)" />
-                </div>
-                <div class="input-field-group">
+              </div>
+              <div class="input-field-group" onclick="selectTargetWorkoutFromInput('${letter}')">
                 <label>Reps</label>
                 <input type="text" inputmode="numeric" placeholder="Ex: 12" value="${item.reps || ""}" 
+                  onfocus="selectTargetWorkoutFromInput('${letter}')"
                   oninput="updateExerciseField('${letter}', ${idx}, 'reps', this.value)" />
-                </div>
               </div>
-              <button type="button" class="img-zoom" title="Ver imagem" onclick="openExerciseImage('${item.name}', event)">Ver imagem</button>
+            </div>
+            <button type="button" class="img-zoom" title="Ver imagem" onclick="openExerciseImage('${item.name}', event)">Ver imagem</button>
           </li>
         `
         )
@@ -404,6 +411,7 @@ function renderWorkouts() {
     workoutsGrid.appendChild(box);
   });
 }
+
 
 // abrir e fechar o modal
 function openExerciseImage(exerciseName, event) {
@@ -668,7 +676,7 @@ function updateAgendaPanel(year, month, day) {
 
       agendaEventContainer.innerHTML = `
         <div class="agenda-event-item">
-          <span class="agenda-event-time">Treino</span>
+          <span class="agenda-event-time">Exercícios:<br>${String(exercises.length).padStart(2, "0")}</span>
           <div class="agenda-event-pill-bar" style="background-color: ${color};"></div>
           <div class="agenda-event-info" style="flex: 1;">
             <span class="agenda-event-title">${eventTitle}</span>
@@ -729,7 +737,7 @@ function updateAgendaPanel(year, month, day) {
           bottomBarIcon.classList.add("icon-swap");
         }
       } else {
-        bottomBarText.textContent = `Adic. Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
+        bottomBarText.textContent = `Adicionar Treino ${state.activeCalendarLetter} em ${day} de ${LOWER_MONTH_NAMES[month]}`;
         if (bottomBarIcon) {
           bottomBarIcon.textContent = "✚";
           bottomBarIcon.classList.remove("icon-trash", "icon-swap");
@@ -1072,6 +1080,7 @@ if (btnDownloadWorkout) {
       const monthPrefix = `${viewYear}-${viewMonth}-`;
       const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
       const completedDays = [];
+      const uniqueExercises = new Set();
 
       Object.keys(state.calendarMarks).forEach((key) => {
         if (key.startsWith(monthPrefix)) {
@@ -1079,10 +1088,18 @@ if (btnDownloadWorkout) {
           const dayNum = parseInt(key.split("-")[2], 10);
           if (entry && counts[entry.letter] !== undefined && !isNaN(dayNum)) {
             counts[entry.letter]++;
+            const dayExercises = Array.isArray(entry.exercises) ? entry.exercises : [];
+
+            dayExercises.forEach((ex) => {
+              if (ex && ex.name) {
+                uniqueExercises.add(ex.name);
+              }
+            });
+
             completedDays.push({
               day: dayNum,
               letter: entry.letter,
-              exercisesCount: Array.isArray(entry.exercises) ? entry.exercises.length : 0
+              exercisesCount: dayExercises.length
             });
           }
         }
@@ -1115,7 +1132,12 @@ if (btnDownloadWorkout) {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
       doc.setTextColor(0, 0, 0);
-      doc.text(`Total de treinos concluídos no mês: ${completedDays.length}`, margin + 2, y);
+      doc.text(
+        `Total de treinos concluídos no mês: ${completedDays.length}   |   Exercícios diferentes: ${uniqueExercises.size}`,
+        margin + 2,
+        y
+      );
+
 
       y += 5.5;
       doc.setFont("helvetica", "normal");
@@ -1190,4 +1212,4 @@ renderExercises();
 renderWorkouts();
 renderCalendar();
 
-//FINAL 
+//FINAL...ZÃO
