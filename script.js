@@ -71,16 +71,16 @@ const EXERCISES_DB = {
 // Cole aqui o caminho (ex: "img/supino.jpg") ou URL da imagem/GIF de cada exercício
 const EXERCISE_IMAGES = {
   // Peito
-  "Peito: Supino reto (barra)": "./img/supino-reto.gif",
-  "Peito: Supino reto (halteres)": "",
-  "Peito: Supino inclinado (barra)": "",
-  "Peito: Supino inclinado (halteres)": "",
-  "Peito: Crucifixo reto (halteres)": "",
-  "Peito: Crucifixo inclinado (halteres)": "",
-  "Peito: Crossover cima p/ baixo": "",
-  "Peito: Crossover baixo p/ cima": "",
-  "Peito: Pullover": "",
-  "Peito: Voador": "",
+  "Peito: Supino reto (barra)": "./gifs/supino-reto.gif",
+  "Peito: Supino reto (halteres)": "./gifs/supino-reto-halteres.gif",
+  "Peito: Supino inclinado (barra)": "./gifs/supino-inclinado.gif",
+  "Peito: Supino inclinado (halteres)": "./gifs/supino-inclinado-halteres.gif",
+  "Peito: Crucifixo reto (halteres)": "./gifs/crucifixo-reto-halteres.gif",
+  "Peito: Crucifixo inclinado (halteres)": "./gifs/crucifixo-inclinado-halteres.gif",
+  "Peito: Crossover cima p/ baixo": "./gifs/crossover-cima-baixo.gif",
+  "Peito: Crossover baixo p/ cima": "./gifs/crossover-baixo-cima.gif",
+  "Peito: Pullover": "./gifs/pullover.gif",
+  "Peito: Voador": "./gifs/voador.gif",
 
   // Costas
   "Costas: Puxada frontal aberta": "",
