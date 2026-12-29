@@ -154,23 +154,89 @@ const MONTH_NAMES = [
 
 const MAX_EXERCISES = 40;
 
-// Estado da aplicação (carrega do localStorage se existir)
-let state = JSON.parse(localStorage.getItem("treinoAppState")) || {
-  selectedMuscle: "Peito",
-  targetWorkout: "A",
-  workouts: { A: [], B: [], C: [], D: [], E: [] },
-  activeCalendarLetter: "A",
-  calendarMarks: {},
-  savedMyWorkout: null
+// Chaves separadas no localStorage
+const STORAGE_KEYS = {
+  FICHA: "treinoFichaState",
+  CALENDAR: "treinoCalendarState"
 };
 
-if (state.savedMyWorkout === undefined) {
-  state.savedMyWorkout = null;
+// Migração automática caso ainda exista a chave antiga única ("treinoAppState")
+(function migrateLegacyStorage() {
+  const legacyRaw = localStorage.getItem("treinoAppState");
+  if (legacyRaw) {
+    try {
+      const legacy = JSON.parse(legacyRaw);
+      if (!localStorage.getItem(STORAGE_KEYS.FICHA)) {
+        localStorage.setItem(
+          STORAGE_KEYS.FICHA,
+          JSON.stringify({
+            selectedMuscle: legacy.selectedMuscle || "Peito",
+            targetWorkout: legacy.targetWorkout || "A",
+            workouts: legacy.workouts || { A: [], B: [], C: [], D: [], E: [] },
+            savedMyWorkout: legacy.savedMyWorkout !== undefined ? legacy.savedMyWorkout : null
+          })
+        );
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.CALENDAR)) {
+        localStorage.setItem(
+          STORAGE_KEYS.CALENDAR,
+          JSON.stringify({
+            activeCalendarLetter: legacy.activeCalendarLetter || "A",
+            calendarMarks: legacy.calendarMarks || {}
+          })
+        );
+      }
+    } catch (e) {
+      console.error("Erro ao migrar dados antigos:", e);
+    }
+  }
+})();
+
+// Carrega os dois estados de forma independente
+const savedFicha = JSON.parse(localStorage.getItem(STORAGE_KEYS.FICHA)) || {};
+const savedCalendar = JSON.parse(localStorage.getItem(STORAGE_KEYS.CALENDAR)) || {};
+
+let state = {
+  // Dados da Ficha Semanal
+  selectedMuscle: savedFicha.selectedMuscle || "Peito",
+  targetWorkout: savedFicha.targetWorkout || "A",
+  workouts: savedFicha.workouts || { A: [], B: [], C: [], D: [], E: [] },
+  savedMyWorkout: savedFicha.savedMyWorkout !== undefined ? savedFicha.savedMyWorkout : null,
+
+  // Dados do Calendário
+  activeCalendarLetter: savedCalendar.activeCalendarLetter || "A",
+  calendarMarks: savedCalendar.calendarMarks || {}
+};
+
+// Funções de salvamento independentes
+function saveFichaState() {
+  localStorage.setItem(
+    STORAGE_KEYS.FICHA,
+    JSON.stringify({
+      selectedMuscle: state.selectedMuscle,
+      targetWorkout: state.targetWorkout,
+      workouts: state.workouts,
+      savedMyWorkout: state.savedMyWorkout
+    })
+  );
 }
 
-function saveState() {
-  localStorage.setItem("treinoAppState", JSON.stringify(state));
+function saveCalendarState() {
+  localStorage.setItem(
+    STORAGE_KEYS.CALENDAR,
+    JSON.stringify({
+      activeCalendarLetter: state.activeCalendarLetter,
+      calendarMarks: state.calendarMarks
+    })
+  );
 }
+
+// Mantém compatibilidade caso alguma parte ainda chame saveState()
+function saveState() {
+  saveFichaState();
+  saveCalendarState();
+}
+
 
 function getCalendarEntry(dateKey) {
   const raw = state.calendarMarks[dateKey];
@@ -814,15 +880,26 @@ document.getElementById("btn-save-workout").addEventListener("click", () => {
   saveState();
   renderWorkouts();
 
-  function openInfoModal(title, message) {
-    const modal = document.getElementById("info-modal");
-    const titleEl = document.getElementById("info-modal-title");
-    const msgEl = document.getElementById("info-modal-message");
-    if (title && titleEl) titleEl.textContent = title;
-    if (message && msgEl) msgEl.textContent = message;
-    if (modal) modal.classList.remove("hidden");
-  }
+  openInfoModal(
+    "Treino salvo com sucesso!",
+    "Sua ficha semanal (exercícios, séries e repetições) foi salva. Você pode carregá-la a qualquer momento clicando em \"Carregar Meu Treino Salvo\"."
+  );
+});
 
+// CARREGAR MEU TREINO SALVO
+document.getElementById("btn-suggest").addEventListener("click", () => {
+  if (!state.savedMyWorkout) return;
+
+  state.workouts = JSON.parse(JSON.stringify(state.savedMyWorkout));
+  saveState();
+  renderExercises();
+  renderWorkouts();
+  renderCalendar();
+
+  openInfoModal(
+    "Seu Treino foi carregado!",
+    "As mudanças anteriores foram substituídas pelo treino que estava salvo na ficha."
+  );
 });
 
 
@@ -856,10 +933,18 @@ btnAcceptConfirm.addEventListener("click", () => {
   closeConfirmModal();
 });
 
-function openInfoModal() {
+function openInfoModal(title, message) {
   const modal = document.getElementById("info-modal");
+  const titleEl = document.getElementById("info-modal-title");
+  const msgEl = document.getElementById("info-modal-message");
+  if (title && titleEl) titleEl.textContent = title;
+  if (msgEl) {
+    msgEl.textContent = message || "";
+    msgEl.style.display = message ? "block" : "none";
+  }
   if (modal) modal.classList.remove("hidden");
 }
+
 
 function closeInfoModal() {
   const modal = document.getElementById("info-modal");
@@ -883,7 +968,7 @@ document.getElementById("btn-clear-workouts").addEventListener("click", () => {
     "Tem certeza que deseja apagar os exercícios da tela? Seu último \"Meu Treino\" salvo continuará guardado e poderá ser restaurado.",
     () => {
       state.workouts = { A: [], B: [], C: [], D: [], E: [] };
-      saveState();
+      saveFichaState();
       renderExercises();
       renderWorkouts();
       renderCalendar();
@@ -898,7 +983,7 @@ document.getElementById("btn-clear-calendar").addEventListener("click", () => {
     "Tem certeza que deseja remover todas as marcações de treinos concluídos do calendário? Essa ação apagará seu histórico salvo e não pode ser desfeita.",
     () => {
       state.calendarMarks = {};
-      saveState();
+      saveCalendarState();
       renderCalendar();
     }
   );
@@ -1214,5 +1299,3 @@ function updateActiveBottomNav() {
 
 window.addEventListener("scroll", updateActiveBottomNav, { passive: true });
 updateActiveBottomNav();
-
-//FINALZAO//
