@@ -340,8 +340,8 @@ function renderWorkouts() {
   const btnSuggest = document.getElementById("btn-suggest");
   if (btnSuggest) {
     btnSuggest.textContent = state.isSuggestedActive
-      ? "Atualizar Treinos Sugeridos"
-      : "Sugerir Treinos";
+      ? "Atualizar Meu Treino"
+      : "Meu Treino";
   }
   workoutsGrid.innerHTML = "";
 
@@ -777,8 +777,8 @@ targetWorkoutSelect.addEventListener("change", (e) => {
   renderWorkouts();
 });
 
-//SUGERIR TREINOS
-// Retorna a programação padrão exata dos treinos sugeridos
+//MEU TREINO
+// Retorna a programação padrão exata do meu treino
 function getDefaultSuggestedWorkouts() {
   return {
     A: [
@@ -837,7 +837,7 @@ function getDefaultSuggestedWorkouts() {
   };
 }
 
-// SUGERIR / ATUALIZAR TREINOS SUGERIDOS
+// ATUALIZAR MEU TREINO
 document.getElementById("btn-suggest").addEventListener("click", () => {
   const wasAlreadySuggested = state.isSuggestedActive;
 
@@ -1211,5 +1211,38 @@ muscleSelect.value = state.selectedMuscle;
 renderExercises();
 renderWorkouts();
 renderCalendar();
+
+// ==========================================
+// CONTROLE DO MENU FIXO INFERIOR
+// ==========================================
+const navDownloadBtn = document.getElementById("nav-download-btn");
+if (navDownloadBtn && btnDownloadWorkout) {
+  navDownloadBtn.addEventListener("click", () => {
+    btnDownloadWorkout.click();
+  });
+}
+
+const navLinks = document.querySelectorAll(".bottom-nav-item[data-target]");
+const trackedSections = ["sec-treinos", "sec-ficha", "sec-calendario"]
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
+
+function updateActiveBottomNav() {
+  let currentId = "sec-treinos";
+  const scrollPosition = window.scrollY + window.innerHeight * 0.35;
+
+  trackedSections.forEach((sec) => {
+    if (sec.offsetTop <= scrollPosition) {
+      currentId = sec.id;
+    }
+  });
+
+  navLinks.forEach((link) => {
+    link.classList.toggle("active", link.getAttribute("data-target") === currentId);
+  });
+}
+
+window.addEventListener("scroll", updateActiveBottomNav, { passive: true });
+updateActiveBottomNav();
 
 //FINAL...ZÃO

@@ -28,7 +28,7 @@
 
   <main class="container">
     <!-- SEÇÃO 1: SELEÇÃO DE EXERCÍCIOS -->
-    <section class="card-section">
+    <section id="sec-treinos" class="card-section">
       <div class="muscle-title">
         <h2>Treinos</h2>
       </div>
@@ -63,13 +63,13 @@
     </section>
 
     <!-- SEÇÃO 2: FICHA SEMANAL -->
-    <section class="card-section">
+    <section id="sec-ficha" class="card-section">
       <div class="section-header">
         <h2>Ficha semanal</h2>
         <br />
         <span id="total-exercises-badge" class="badge">0de0</span>
         <div class="header-actions">
-          <button id="btn-suggest" class="btn-secondary">Sugerir Treinos</button>
+          <button id="btn-suggest" class="btn-secondary">Meu Treino</button>
           <button id="btn-clear-workouts" class="btn-ghost">Limpar Tudo</button>
         </div>
       </div>
@@ -80,7 +80,7 @@
     </section>
 
     <!-- SEÇÃO 3: CALENDÁRIO DE TREINOS CONCLUÍDOS -->
-    <section class="card-section">
+    <section id="sec-calendario" class="card-section">
       <!-- Topo estilo app com navegação de mês -->
       <div class="cal-month-nav">
         <button type="button" id="btn-prev-month" class="cal-nav-arrow" title="Mês anterior">‹</button>
@@ -202,16 +202,16 @@
     </div>
   </div>
 
-  <!-- MODAL INFORMATIVA: TREINOS SUGERIDOS ATUALIZADOS -->
+  <!-- MODAL INFORMATIVA: MEU TREINO ATUALIZADOS -->
   <div id="info-modal" class="image-modal hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
     <div class="image-modal-backdrop" onclick="closeInfoModal()"></div>
     <div class="image-modal-content confirm-modal-box">
       <div class="confirm-modal-header">
         <span class="confirm-warning-icon"><i class="bi bi-check-circle-fill" style="color: var(--color-B);"></i></span>
-        <h3 id="info-modal-title">Treinos Sugeridos Atualizados</h3>
+        <h3 id="info-modal-title">Seu Treino foi Atualizado!</h3>
       </div>
       <p id="info-modal-message" class="confirm-modal-text">
-        Atualizados conforme a programação padrão, mantendo apenas os exercícios programados, as séries e repetições.
+        Conforme seu programa de treino, mantendo apenas os exercícios programados, as séries e repetições.
       </p>
       <div class="confirm-modal-actions">
         <button type="button" id="btn-close-info" class="btn-primary-confirm"
@@ -220,6 +220,27 @@
       </div>
     </div>
   </div>
+
+  <!-- MENU FIXO INFERIOR ESTILO INSTAGRAM -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <a href="#sec-treinos" class="bottom-nav-item active" data-target="sec-treinos">
+      <i class="bi bi-plus-square"></i>
+      <span>Treinos</span>
+    </a>
+    <a href="#sec-ficha" class="bottom-nav-item" data-target="sec-ficha">
+      <i class="bi bi-card-checklist"></i>
+      <span>Ficha</span>
+    </a>
+    <a href="#sec-calendario" class="bottom-nav-item" data-target="sec-calendario">
+      <i class="bi bi-calendar3"></i>
+      <span>Calendário</span>
+    </a>
+    <button type="button" id="nav-download-btn" class="bottom-nav-item">
+      <i class="bi bi-download"></i>
+      <span>Baixar</span>
+    </button>
+  </nav>
+
 
   <!-- Biblioteca jsPDF para gerar o arquivo PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
