@@ -69,7 +69,14 @@
         <br />
         <span id="total-exercises-badge" class="badge">0de0</span>
         <div class="header-actions">
-          <button id="btn-suggest" class="btn-secondary">Meu Treino</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="btn-save-workout" class="btn-secondary" disabled>
+              <i class="bi bi-bookmark-check"></i> Salvar Treino
+            </button>
+            <button id="btn-suggest" class="btn-secondary hidden">
+              Meu Treino
+            </button>
+          </div>
           <button id="btn-clear-workouts" class="btn-ghost">Limpar Tudo</button>
         </div>
       </div>
@@ -208,10 +215,10 @@
     <div class="image-modal-content confirm-modal-box">
       <div class="confirm-modal-header">
         <span class="confirm-warning-icon"><i class="bi bi-check-circle-fill" style="color: var(--color-B);"></i></span>
-        <h3 id="info-modal-title">Seu Treino foi Atualizado!</h3>
+        <h3 id="info-modal-title">Seu Treino foi carregado!</h3>
       </div>
       <p id="info-modal-message" class="confirm-modal-text">
-        Conforme seu programa de treino, mantendo apenas os exercícios programados, as séries e repetições.
+        As mudanças anteriores foram substituidas pelo treino que estava salvo na ficha.
       </p>
       <div class="confirm-modal-actions">
         <button type="button" id="btn-close-info" class="btn-primary-confirm"
@@ -249,5 +256,5 @@
 
 </body>
 
-
 </html>
+<!-- FINAL -->

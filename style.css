@@ -1302,3 +1302,24 @@ footer a:hover {
 footer .ano-auto {
   display: inline;
 }
+
+/* Botões Salvar Treino e Meu Treino */
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondary:disabled:hover {
+  background-color: var(--bg-item);
+}
+
+#btn-save-workout:not(:disabled) {
+  border-color: var(--color-B);
+  color: var(--color-B);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* FINAL */
